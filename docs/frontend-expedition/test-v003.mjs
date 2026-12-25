@@ -1,0 +1,20 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+import {parseTerrainGLB,defaultCamera,cameraFrame,adjustCamera,walkOnTrail,approachEnemy,canReachEnemy,initialActors,gateState,combatPose,actorMesh,ringMesh,meadowSurroundMesh,bridgeMesh} from './scene-core.mjs';
+import {createExpeditionRenderer} from './scene-renderer.mjs';
+import {zoneFixtures,initDemo,attack} from './zones.mjs';
+const glb=fs.readFileSync('solyx-regions.glb');const terrain=parseTerrainGLB(glb);assert.equal(terrain.size,11);
+for(const {zone} of zoneFixtures(200))assert.ok(terrain.has(zone.key));
+assert.throws(()=>parseTerrainGLB(new Uint8Array(4)));
+const c=defaultCamera(),f=cameraFrame(c,1100,700),p=f.project(c.target);assert.equal(p.x,550);assert.equal(p.y,350);assert.ok(p.visible);assert.ok(f.matrix.every(Number.isFinite));assert.notEqual(adjustCamera(c,'left').yaw,c.yaw);assert.ok(adjustCamera(c,'in').zoom<c.zoom);assert.deepEqual(adjustCamera(adjustCamera(c,'left'),'reset'),c);
+let actor=initialActors();assert.equal(canReachEnemy(actor.hero,actor.enemy),false);
+for(let i=0;i<15&&!canReachEnemy(actor.hero,actor.enemy);i++)actor.hero=approachEnemy(actor.hero,actor.enemy);
+assert.ok(canReachEnemy(actor.hero,actor.enemy));actor.hero=walkOnTrail(actor.hero,100);assert.equal(actor.hero[0],4.25);assert.equal(actor.hero[2],-4.25);assert.deepEqual(gateState(6,actor.hero),{atGate:true,unlocked:false,to:'dark_forest'});assert.equal(gateState(15,actor.hero).unlocked,true);
+assert.deepEqual(combatPose(.5,'strike',true,actor).hero,actor.hero);assert.notDeepEqual(combatPose(.5,'strike',false,actor).hero,actor.hero);
+for(const k of ['warden','meadow_rat','brook_sprite','wild_boar']){const m=actorMesh(k);assert.ok(m.position.length>50);assert.equal(m.position.length/3,m.color.length/4);assert.ok(m.indices.every(i=>i<m.position.length/3));assert.ok(m.position.every(Number.isFinite))}
+assert.ok(ringMesh().indices.length>200);const surround=meadowSurroundMesh();assert.ok(surround.position.length>10000);assert.ok(surround.indices.every(i=>i<surround.position.length/3));assert.ok(bridgeMesh().indices.length>100);assert.equal(walkOnTrail(initialActors().hero,2.5)[1],.25);
+let s=initDemo();const a=attack(s);assert.equal(a.monsterHp,18);assert.equal(a.playerHp,144);
+const calls=[];let tick,disposed=0;let id=0;globalThis.requestAnimationFrame=fn=>{tick=fn;return ++id};globalThis.cancelAnimationFrame=()=>{tick=null};
+const gl=new Proxy({VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,LINK_STATUS:4,ARRAY_BUFFER:5,ELEMENT_ARRAY_BUFFER:6,STATIC_DRAW:7,FLOAT:8,UNSIGNED_BYTE:9,UNSIGNED_SHORT:10,TRIANGLES:11,DEPTH_TEST:12,COLOR_BUFFER_BIT:16,DEPTH_BUFFER_BIT:32,createShader:()=>({}),createProgram:()=>({}),createBuffer:()=>({}),getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>1,getUniformLocation:()=>({}),drawElements:(_,n)=>calls.push(n),deleteBuffer:()=>disposed++},{get:(o,k)=>k in o?o[k]:()=>{}});
+const canvas={width:0,height:0,getContext:t=>t==='webgl'?gl:null,getBoundingClientRect:()=>({width:1100,height:700}),addEventListener(){},removeEventListener(){}};
+let labels=null;const r=createExpeditionRenderer(canvas,terrain,{onFrame:p=>labels=p});assert.equal(r.setRegion('whispering_meadows'),true);assert.equal(r.setRegion('bogus'),false);r.setCombat({show:true,enemyId:'wild_boar',heroPosition:actor.hero,enemyPosition:actor.enemy,playerHp:150,enemyHp:110});r.camera('in');tick(performance.now());assert.equal(calls.length,8);assert.ok(labels.hero&&labels.enemy&&labels.gate);r.setCombat({show:false});const prev=calls.length;tick(performance.now());assert.equal(calls.length,prev+3);assert.equal(labels,null);r.dispose();assert.ok(disposed>0);assert.equal(tick,null);
+console.log('PASS V003: all 11 actual GLB meshes, malformed asset guard, orthographic camera, trail movement/range/gate, actor props and turn math, GPU buffer/draw lifecycle mocked (not actual WebGL runtime).');
