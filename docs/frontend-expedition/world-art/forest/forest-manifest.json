@@ -1,0 +1,59 @@
+{
+  "region": "Dark Forest",
+  "geography": "Original proposed world extension, not live canonical map",
+  "coordinate_system": "Shared Blender Z-up (glTF Y-up, x,y,z => x,z,-y)",
+  "bounds_blender_xy": [
+    -44,
+    36,
+    44,
+    108
+  ],
+  "meadow_bounds": [
+    -44,
+    -36,
+    44,
+    36
+  ],
+  "shared_edge_y": 36,
+  "seam_vertices": 73,
+  "river_seam_center": [
+    10.543891821813355,
+    36,
+    -0.8989416885224962
+  ],
+  "trail_seam_center": [
+    -5.524654730231806,
+    36,
+    -0.5196025462774541
+  ],
+  "editable_forest_mesh_objects": 847,
+  "render_mesh_batches": 16,
+  "waypoints_blender_z_up": {
+    "Waypoint_ForestEntrance": [
+      -5.654379844665527,
+      38.0,
+      -0.33328190445899963
+    ],
+    "Waypoint_FirewatchShrine": [
+      -5.006227970123291,
+      57.0,
+      0.8881543874740601
+    ],
+    "Waypoint_RuinedKeep": [
+      -18.0,
+      77.0,
+      1.0367416143417358
+    ],
+    "Waypoint_ForestBrookCrossing": [
+      12.698540687561035,
+      92.0,
+      -0.6166330575942993
+    ],
+    "Waypoint_NorthernTrail": [
+      -4.011070728302002,
+      104.0,
+      -0.19064614176750183
+    ]
+  },
+  "navigation": "Proposed game art; server authority and collision integration required."
+}

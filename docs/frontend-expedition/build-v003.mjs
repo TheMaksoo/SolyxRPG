@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const here=new URL('./',import.meta.url);const read=n=>fs.readFileSync(new URL(n,here),'utf8');
+const glb=fs.readFileSync(new URL('solyx-regions.glb',here)).toString('base64');
+let logoPath=new URL('../../public/images/solyx-logo.png',here);
+if(!fs.existsSync(logoPath))logoPath=new URL('original-solyx-logo.png',here);
+const logo=fs.readFileSync(logoPath).toString('base64');
+const modules=['world-art.mjs','zones.mjs','scene-core.mjs','scene-renderer.mjs','expedition-v003.mjs'];
+const code=modules.map(x=>read(x).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n').replace('/*GLB_SOURCE*/',()=> 'return Uint8Array.from(atob("'+glb+'"),c=>c.charCodeAt(0)).buffer;');
+const html=read('expedition-v003.html').replace('<link rel="stylesheet" href="./expedition-v003.css">',()=>'<style>'+read('expedition-v003.css')+'</style>').replace('../../public/images/solyx-logo.png',()=> 'data:image/png;base64,'+logo).replace('<script type="module" src="./expedition-v003.mjs"></script>',()=>'<script type="module">'+code+'</script>');
+const output=process.argv[2]||'SolyxRPG-Expedition-V003.html';fs.writeFileSync(new URL(output,here),html);console.log('Built self-contained '+output);

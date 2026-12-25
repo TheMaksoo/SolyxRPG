@@ -1,0 +1,37 @@
+{
+  "region": "Whispering Meadows",
+  "canonical_min_level": 1,
+  "geography": "Original art direction concept; not canonical live map",
+  "units": "Blender meters, Z-up; glTF Y-up",
+  "editable_mesh_objects": 716,
+  "render_mesh_batches": 23,
+  "waypoints_blender_z_up": {
+    "Waypoint_BrookCrossing": [
+      18.189876556396484,
+      1.0,
+      -0.40169060230255127
+    ],
+    "Waypoint_Camp": [
+      -11.0,
+      -6.0,
+      -0.15764592587947845
+    ],
+    "Waypoint_DarkForestExit": [
+      -5.105085372924805,
+      32.0,
+      -0.41917121410369873
+    ],
+    "Waypoint_Spawn": [
+      -11.360197067260742,
+      -18.0,
+      -0.5592807531356812
+    ]
+  },
+  "bounds_blender_xy": [
+    -44,
+    -36,
+    44,
+    36
+  ],
+  "navigation": "Main trail, brook crossing, camp, forest gate; collision/navmesh integration required; no account or live gameplay data."
+}

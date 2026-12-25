@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>Solyx RPG · Expedition V003</title><link rel="stylesheet" href="./expedition-v003.css"></head>
+<body><main class="game" aria-label="Solyx expedition gameplay prototype">
+  <canvas id="world" aria-label="Real 3D isometric expedition terrain"></canvas>
+  <svg id="fallback" hidden viewBox="110 83 620 433" role="img" aria-label="Isometric 2D fallback"><g id="fallback-terrain"></g></svg>
+  <div class="world-shadow" aria-hidden="true"></div>
+  <header class="brand"><img src="../../public/images/solyx-logo.png" alt="Solyx red dragon logo"><div><strong>SOLYX RPG</strong><small>EXPEDITION · LOCAL PREVIEW</small></div></header>
+  <section class="location" aria-labelledby="region-name"><p id="region-meta">WHISPERING MEADOWS · SAFE</p><h1 id="region-name">Whispering Meadows</h1><span id="mode" role="status">3D scene loading</span></section>
+  <aside class="quest" aria-label="Expedition objective"><div class="quest-title">FIRST EXPEDITION <span id="objective">0 / 5</span></div><p>Clear the meadow trail</p><div class="bar"><i id="objective-bar"></i></div></aside>
+  <div class="tag hero-tag" id="hero-tag" hidden><small>Warden · Lv 6</small><div class="mini-bar"><i id="hero-bar"></i></div><b id="hero-hp">150 / 150</b></div>
+  <div class="tag enemy-tag" id="enemy-tag" hidden><small id="enemy-name">Meadow Rat</small><div class="mini-bar"><i id="enemy-bar"></i></div><b id="enemy-hp">32 / 32</b></div>
+  <div class="gate-tag" id="gate-tag" hidden>Dark Forest · Lv 15</div>
+  <div id="notice" class="notice" role="status">Walk the trail. Select an action to resolve one combat turn.</div>
+  <div class="camera" aria-label="Camera and movement controls">
+    <p>CAMERA</p><div class="camera-buttons"><button id="cam-left" type="button" aria-label="Rotate camera left">↶</button><button id="cam-right" type="button" aria-label="Rotate camera right">↷</button><button id="cam-in" type="button" aria-label="Zoom camera in">＋</button><button id="cam-out" type="button" aria-label="Zoom camera out">−</button><button id="cam-reset" type="button" aria-label="Reset camera">⌂</button></div>
+    <p>TRAIL MOVEMENT</p><div class="camera-buttons"><button id="walk-west" type="button" aria-label="Walk west along trail">◀</button><button id="walk-east" type="button" aria-label="Walk east along trail">▶</button></div>
+  </div>
+  <aside class="log" aria-label="Recent combat events"><h2>COMBAT</h2><div id="events" aria-live="polite"><p>Ready.</p></div></aside>
+  <aside class="world-drawer" id="world-drawer" hidden><header><h2>World map</h2><button id="close-map" type="button" aria-label="Close world map">✕</button></header><p>11 canonical regions · proposed concept routes</p><div id="region-list"></div><button id="return-meadow" type="button">Return to current region</button></aside>
+  <div class="hud">
+    <div class="character"><span class="level">06</span><div><strong>WARDEN</strong><small>DEMO CHARACTER</small><div class="bar hp"><i id="status-hp-bar"></i></div><span id="status-hp">150 / 150 HP</span></div></div>
+    <div class="hotbar" aria-label="Combat actions">
+      <button type="button" id="attack" class="action primary"><span class="keycap">1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18.5 2 3.5.1-.1 3.5-12 12-3.7-3.7L18.5 2ZM4 14l6 6m-4-2-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Attack</span></button>
+      <button type="button" id="skill" class="action"><span class="keycap">2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 6 12h6l-2 10 8-13h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Heavy strike</span></button>
+      <button type="button" id="auto" class="action" aria-pressed="false"><span class="keycap">3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6l2 2m0-5v5h-5M21 12a9 9 0 0 1-15 6l-2-2m0 5v-5h5" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"/></svg><span id="auto-label">Auto off</span></button>
+      <button type="button" id="rest" class="action"><span class="keycap">4</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 18h18L12 3Z M12 10l-4 8m4-8 4 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Camp</span></button>
+    </div>
+    <div class="rewards"><div><b id="gold">0</b><small>GOLD</small></div><div><b id="xp">0</b><small>XP</small></div><button id="open-map" type="button" aria-expanded="false" aria-controls="world-drawer" aria-label="Open world map">Map</button></div>
+  </div>
+  <p class="disclaimer">Concept meadow trail · real 3D geometry · local turn-based fixture, not live character data</p>
+</main><script type="module" src="./expedition-v003.mjs"></script></body></html>

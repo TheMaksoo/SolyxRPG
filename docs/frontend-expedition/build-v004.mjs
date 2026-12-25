@@ -1,0 +1,8 @@
+import fs from 'node:fs';
+const here=new URL('./',import.meta.url),read=n=>fs.readFileSync(new URL(n,here),'utf8');
+const meadow=fs.readFileSync(new URL('whispering-meadows.glb.gz',here)).toString('base64'),legacy=fs.readFileSync(new URL('solyx-regions.glb',here)).toString('base64'),fallback=fs.readFileSync(new URL('meadows-fallback.jpg',here)).toString('base64');
+let logoPath=new URL('../../public/images/solyx-logo.png',here);if(!fs.existsSync(logoPath))logoPath=new URL('original-solyx-logo.png',here);const logo=fs.readFileSync(logoPath).toString('base64');
+const mods=['world-art.mjs','zones.mjs','scene-core.mjs','blender-world.mjs','meadow-navigation.mjs','scene-camera-v004.mjs','scene-renderer-v004.mjs','expedition-v004.mjs'];
+const inline=mods.map(x=>read(x).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n').replace('/*MEADOW_BYTES*/',()=> 'return Uint8Array.from(atob("'+meadow+'"),c=>c.charCodeAt(0)).buffer;').replace('/*LEGACY_BYTES*/',()=> 'return Uint8Array.from(atob("'+legacy+'"),c=>c.charCodeAt(0)).buffer;');
+const html=read('expedition-v004.html').replace('<link rel="stylesheet" href="./expedition-v004.css">',()=>'<style>'+read('expedition-v004.css')+'</style>').replace('../../public/images/solyx-logo.png',()=> 'data:image/png;base64,'+logo).replace('./meadows-fallback.jpg',()=> 'data:image/jpeg;base64,'+fallback).replace('<script type="module" src="./expedition-v004.mjs"></script>',()=>'<script type="module">'+inline+'</script>');
+const out=process.argv[2]||'SolyxRPG-Expedition-V004.html';fs.writeFileSync(new URL(out,here),html);console.log('Built self-contained '+out+' ('+Buffer.byteLength(html)+' bytes)');
