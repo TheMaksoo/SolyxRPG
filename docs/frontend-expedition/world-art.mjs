@@ -15,7 +15,7 @@ export const palettes = {
  astral_expanse: ['#817fa7','#575a8c','#45446a','#bbcee0','#9c9adc','#e7d8b7'],
 };
 export function seedFor(name) { let h=2166136261; for(const c of String(name))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0; }
-export function terrainArt(key, detail = true) {
+export function terrainArt(key, detail = true, faceSink = null) {
   const palette=palettes[key] || palettes.whispering_meadows;
   const [top,left,right,light,tree,gold]=palette;
   const water = ({emberpeak_volcano:'#d66e40',emberfall_ridge:'#b97038',crimson_wastes:'#a66f4c',the_void:'#7662a7',sundered_rift:'#8a76bd',astral_expanse:'#879dcf',sunken_abyss:'#355d77',drowned_spire:'#447f82'})[key] || '#578e93';
@@ -24,14 +24,32 @@ export function terrainArt(key, detail = true) {
   let rng=seedFor(key); const rand=()=>((rng=Math.imul(1664525,rng)+1013904223>>>0)/4294967296);
   const iso=(x,y,z=0)=>[420+(x-y)*23,190+(x+y)*11.5-z*30];
   const p=(pts)=>pts.map(q=>iso(...q).map(n=>n.toFixed(1)).join(',')).join(' ');
-  const poly=(q,fill,opacity=1,stroke='none')=>'<polygon points="'+p(q)+'" fill="'+fill+'" opacity="'+opacity+'" stroke="'+stroke+'" stroke-width=".65"/>';
-  const cube=(x,y,z,w,d,h,colors)=>[
-    poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],colors[1]),
-    poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],colors[2]),
-    poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],colors[0])
-  ].join('');
-  const cone=(x,y,z,r,h,colors)=>[
-    poly([[x-r,y,z],[x,y+r,z],[x,y,z+h]],colors[1]),poly([[x,y+r,z],[x+r,y,z],[x,y,z+h]],colors[2]),poly([[x+r,y,z],[x,y-r,z],[x,y,z+h]],colors[0]),poly([[x,y-r,z],[x-r,y,z],[x,y,z+h]],colors[0])].join('');
+  const face=(q,fill)=>{if(faceSink)faceSink(q,fill);};
+  const solid=(x,y,z,w,d,t,colors)=>{
+    if(!faceSink)return;
+    const [a,b,c]=colors, X=x+w,Y=y+d,Z=z+t;
+    face([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]],a);
+    face([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],b);
+    face([[X,y,z],[X,Y,z],[X,Y,Z],[X,y,Z]],c);
+    face([[x,y,z],[x,y,Z],[X,y,Z],[X,y,z]],c);
+    face([[x,y,z],[x,Y,z],[x,Y,Z],[x,y,Z]],b);
+    face([[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]],c);
+  };
+  const poly=(q,fill,opacity=1,stroke='none',record=true)=>{
+    if(record)face(q,fill);
+    return '<polygon points="'+p(q)+'" fill="'+fill+'" opacity="'+opacity+'" stroke="'+stroke+'" stroke-width=".65"/>';
+  };
+  const cube=(x,y,z,w,d,h,colors)=>{
+    solid(x,y,z,w,d,h,colors);
+    return [
+    poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],colors[1],1,'none',false),
+    poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],colors[2],1,'none',false),
+    poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],colors[0],1,'none',false)
+  ].join('');};
+  const cone=(x,y,z,r,h,colors)=>{
+    face([[x-r,y,z],[x,y-r,z],[x+r,y,z],[x,y+r,z]],colors[2]);
+    return [
+    poly([[x-r,y,z],[x,y+r,z],[x,y,z+h]],colors[1]),poly([[x,y+r,z],[x+r,y,z],[x,y,z+h]],colors[2]),poly([[x+r,y,z],[x,y-r,z],[x,y,z+h]],colors[0]),poly([[x,y-r,z],[x-r,y,z],[x,y,z+h]],colors[0])].join('');};
   let out='<ellipse cx="420" cy="405" rx="315" ry="62" fill="#060c0d" opacity=".3"/>';
   const heights=new Map();
   const N=12; const inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&Math.abs(x-5.5)+Math.abs(y-5.5)<9.3;
@@ -46,10 +64,21 @@ export function terrainArt(key, detail = true) {
   }
   for(let s=0;s<2*N;s++)for(let y=0;y<N;y++){let x=s-y;if(!inside(x,y))continue;
     let z=h(x,y);let xh=h(x+1,y),yh=h(x,y+1);
-    if(yh<z)out+=poly([[x,y+1,yh],[x+1,y+1,yh],[x+1,y+1,z],[x,y+1,z]],left);
-    if(xh<z)out+=poly([[x+1,y,xh],[x+1,y+1,xh],[x+1,y+1,z],[x+1,y,z]],right);
+    if(yh<z)out+=poly([[x,y+1,yh],[x+1,y+1,yh],[x+1,y+1,z],[x,y+1,z]],left,1,'none',false);
+    if(xh<z)out+=poly([[x+1,y,xh],[x+1,y+1,xh],[x+1,y+1,z],[x+1,y,z]],right,1,'none',false);
     const stream=channel(x,y), path=road(x,y);
-    out+=poly([[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z]],stream?water:path?gold:(rand()>.72?light:top),stream?.87:1,stream?'none':'#283c3a');
+    const tileColor=stream?water:path?gold:(rand()>.72?light:top);
+    // Export only exposed terrain faces; omit overlapping internal voxel faces.
+    if(faceSink){
+      const zBack=h(x,y-1),zLeft=h(x-1,y);
+      face([[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z]],tileColor);
+      face([[x,y,-1.6],[x+1,y,-1.6],[x+1,y+1,-1.6],[x,y+1,-1.6]],right);
+      if(yh<z)face([[x,y+1,yh],[x+1,y+1,yh],[x+1,y+1,z],[x,y+1,z]],left);
+      if(xh<z)face([[x+1,y,xh],[x+1,y+1,xh],[x+1,y+1,z],[x+1,y,z]],right);
+      if(zBack<z)face([[x,y,zBack],[x+1,y,zBack],[x+1,y,z],[x,y,z]],right);
+      if(zLeft<z)face([[x,y,zLeft],[x,y+1,zLeft],[x,y+1,z],[x,y,z]],left);
+    }
+    out+=poly([[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z]],tileColor,stream?.87:1,stream?'none':'#283c3a',false);
     if(!detail)continue;
     if(stream){if(rand()>.4)out+=poly([[x+.1,y+.3,z+.01],[x+.6,y+.3,z+.01],[x+.75,y+.41,z+.01],[x+.2,y+.41,z+.01]],key==='emberpeak_volcano'?'#ffc062':'#c5e1d3',.48);continue;}
     if(path)continue;

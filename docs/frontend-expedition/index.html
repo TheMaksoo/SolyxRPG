@@ -1,11 +1,58 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Solyx • Expedition</title><style>
 :root{color-scheme:dark;--bg:#111917;--panel:#1b2924;--line:#35443b;--fg:#f0eee3;--muted:#a9b5a8;--gold:#e5c27e;--green:#94bc84;--red:#e3978d;font-family:Inter,Segoe UI,system-ui,sans-serif;font-size:16px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button{font:inherit;cursor:pointer;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px}button:hover:not(:disabled){filter:brightness(1.13)}button:focus-visible{outline:2px solid #fff;outline-offset:3px}button:disabled{opacity:.5;cursor:not-allowed}button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}p,h1,h2,h3{margin:0}small{font-size:.77rem;color:var(--muted)}.shell{width:min(1550px,100%);margin:auto}.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 28px;border-bottom:1px solid var(--line)}.wordmark{display:flex;align-items:center;gap:13px;font:600 1.15rem/1 Georgia,serif;letter-spacing:.24em;text-transform:uppercase}.wordmark svg{width:37px}.wordmark small{display:block;font:600 .61rem/1.5 system-ui;letter-spacing:.25em;margin-top:8px}.pill{border:1px solid var(--line);border-radius:100px;padding:7px 12px;color:var(--muted);font-size:.75rem;letter-spacing:.08em}.topstats{display:flex;align-items:center;gap:22px;font-size:.88rem}.topstats strong{font-variant-numeric:tabular-nums;color:var(--gold)}.main{padding:28px;display:grid;grid-template-columns:235px minmax(0,1fr) 277px;gap:18px}.left,.middle,.right{min-width:0}.label{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:600}.panel{background:#18231f;border:1px solid var(--line);border-radius:13px;overflow:hidden}.panel-heading{padding:18px 17px;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center}.panel-heading h2{font-size:1.04rem;font-weight:600}.regions{padding:8px;display:grid;gap:4px;max-height:620px;overflow:auto}.region{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;border:1px solid transparent;background:transparent;gap:8px;padding:12px 9px}.region strong{font-size:.86rem;display:block;font-weight:600}.region small{display:block;margin-top:3px}.region[aria-pressed=true]{background:#2b3c30;border-color:#637b55;color:var(--fg)}.region .gate{font-size:.75rem;color:var(--gold);white-space:nowrap}.region .locked{color:var(--muted)}.title{display:flex;justify-content:space-between;gap:15px;align-items:flex-end;margin-bottom:16px}.title h1{font:400 clamp(1.85rem,3vw,3.2rem)/1.1 Georgia,serif;letter-spacing:-.04em;margin-top:5px}.title p{margin-top:8px;color:var(--muted);font-size:.92rem}.stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#41594c 0%,#283e37 42%,#152622 85%);border:1px solid #516352;border-radius:16px}.stage::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px #080f1299}.stage .land{width:100%;min-height:260px;max-height:480px;display:block;position:relative;z-index:1}.stage-top{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:start;gap:6px;z-index:2}.stage-tag{padding:7px 9px;background:#17231ecc;border:1px solid #5b6b59;border-radius:6px;color:#e3ddca;font-size:.75rem;letter-spacing:.06em}.arena-note{position:absolute;bottom:16px;left:16px;z-index:2;color:#d4d8c8;font-size:.75rem;background:#14201eca;padding:7px 10px;border-radius:4px}.underset{padding:15px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.underset h3{font-size:1rem}.underset p{font-size:.85rem;color:var(--muted);margin-top:3px}.primary{background:var(--gold);color:#18221c;border-color:var(--gold);font-weight:750}.secondary{background:transparent}.split{display:grid;grid-template-columns:1fr 1fr;gap:13px}.combat-card{padding:15px;min-width:0}.combat-card h3{font-size:1.05rem;margin:6px 0}.meter{width:100%;height:8px;background:#0e1513;border-radius:4px;overflow:hidden}.meter span{display:block;height:100%;background:var(--green);transition:width .2s ease-out}.enemy .meter span{background:var(--red)}.meterline{display:flex;justify-content:space-between;gap:4px;font-size:.73rem;color:var(--muted);margin:7px 0 4px}.portrait{width:100%;height:64px;display:block;background:#14211e;border-radius:7px;margin:9px 0}.controls{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}.controls button{flex:1;white-space:nowrap}.inventory{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:13px}.loot{background:#121d19;border:1px solid var(--line);padding:11px 9px;border-radius:7px;min-width:0}.loot strong{display:block;font-size:1.23rem;color:var(--gold);margin-top:5px;font-variant-numeric:tabular-nums}.quest{margin:13px;padding:14px;border:1px solid #5b6550;border-radius:9px;background:#24332a}.quest h3{font-size:.98rem;margin:4px 0}.quest p{font-size:.84rem;color:var(--muted);margin:8px 0}.quest .meter{margin-top:10px}.log{padding:13px;display:grid;gap:9px;min-height:112px}.log-row{padding:7px 0;border-bottom:1px solid #314038;font-size:.81rem;color:var(--muted);overflow-wrap:anywhere}.log-row:first-child{color:var(--fg)}.subtle{padding:9px 13px;color:var(--muted);font-size:.75rem}.right{display:grid;gap:13px;align-content:start}.footer{border-top:1px solid var(--line);font-size:.75rem;color:var(--muted);padding:14px 28px;text-align:center}@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}@media(max-width:1180px){.main{grid-template-columns:205px minmax(0,1fr)}.right{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.mast{padding:14px 16px;flex-wrap:wrap}.topstats{gap:12px;width:100%;justify-content:space-between}.main{display:flex;flex-direction:column;padding:15px;gap:16px}.middle{order:0}.left{order:1}.right{order:2;display:grid;grid-template-columns:1fr}.regions{max-height:230px}.stage-top{top:8px;left:8px;right:8px}.stage-tag,.arena-note{font-size:.69rem}.arena-note{bottom:8px;left:8px}.title{align-items:flex-start;flex-direction:column}.title p{font-size:.88rem}.underset{grid-template-columns:1fr}.underset button{width:100%}.controls button{min-width:calc(50% - 4px)}.footer{padding:12px 16px}.combat-card{padding:12px}.combat-card h3{font-size:.9rem}.portrait{height:52px}}
+/* Expedition HUD, visual pass V002. No external fonts/assets. */
+:root{--bg:#0d1214;--panel:#141c1f;--line:#2b383d;--fg:#eef1ed;--muted:#a2afb0;--gold:#d9bc83;--green:#90c3a3;--red:#eea39a;--radius:14px;--ui-spacing:12px}
+body{background:radial-gradient(ellipse at 62% 0,#232e2e 0,transparent 47%),#0d1214;letter-spacing:-.012em}
+.mast{min-height:86px;padding:18px clamp(18px,3vw,42px);background:rgba(13,18,20,.92);border-color:#263236}
+.wordmark{font:700 1.04rem/1.1 system-ui,sans-serif;letter-spacing:.24em}
+.wordmark small{font-weight:500;letter-spacing:.16em;font-size:.65rem;color:#a7b4b3}
+.pill{color:#bdc8c7;background:#151e21;font-weight:600;letter-spacing:.06em;line-height:1.4}
+.topstats{gap:11px}.topstats>span{border:1px solid #2b383d;padding:8px 13px;border-radius:7px;color:var(--muted);font-size:.78rem}
+.topstats>span strong{font-size:1.05rem;display:inline-block;margin-left:6px}
+.main{padding:clamp(16px,2.5vw,36px);gap:18px;grid-template-columns:minmax(195px,225px) minmax(0,1fr) minmax(250px,278px)}
+.panel{background:#121a1d;border-color:#29373b;border-radius:var(--radius)}
+.panel-heading{padding:16px;border-color:#29373b}.panel-heading h2{font-size:.92rem;letter-spacing:.015em}.panel-heading small{font-size:.70rem;color:#a9b5b6}
+.regions{padding:8px 9px;scrollbar-width:thin;scrollbar-color:#607173 #151d20}
+.region{padding:12px 10px;min-height:52px;border-radius:7px}
+.region strong{font-size:.88rem;letter-spacing:-.016em}.region small{font-size:.76rem;color:#9ba9a9}
+.region[aria-pressed=true]{background:#273630;border-color:#647568;box-shadow:inset 3px 0 #d9bc83}
+.region .gate{font-size:.70rem;font-weight:600;color:#d9bc83;letter-spacing:.025em}.region .locked{color:#a2afb0}
+.title{margin:0 0 18px;align-items:center}.title h1{font:650 clamp(1.85rem,3.25vw,3.15rem)/1.06 system-ui,sans-serif;letter-spacing:-.06em;color:#f1f3ee}.title p{font-size:.88rem}
+.title .label{letter-spacing:.15em;font-size:.72rem;color:#d9bc83;font-weight:650}
+.stage{background:radial-gradient(ellipse 63% 70% at 50% 57%,#42574d 0%,#283e37 42%,#172426 77%,#10191d 100%);border:1px solid #44564f;border-radius:var(--radius);isolation:isolate;box-shadow:0 12px 28px #0003}
+.stage::before{content:'';inset:0;position:absolute;z-index:0;background:repeating-linear-gradient(0deg,transparent 0 39px,#b1c9be0a 40px),repeating-linear-gradient(90deg,transparent 0 39px,#b1c9be0a 40px);mask-image:radial-gradient(ellipse at center,black,transparent 80%);pointer-events:none}
+.stage::after{box-shadow:inset 0 0 90px #050b1044}
+.stage .land{max-height:515px;min-height:250px;filter:drop-shadow(0 17px 12px #08100b55)}
+.stage-top{top:14px;left:14px;right:14px}
+.stage-tag,.arena-note{color:#ccd5d1;background:#101a1de8;border:1px solid #52625f;border-radius:6px;letter-spacing:.06em;font-weight:600;font-size:.68rem}
+.stage-tag:last-child{color:#e8d2a4;border-color:#a58e64}
+.arena-note{font-weight:400;letter-spacing:.015em}
+.underset{padding:15px 0 19px}.underset h3{font-size:.97rem;letter-spacing:0}.underset p{font-size:.84rem}
+.primary{background:#d9bc83;color:#12191a;border-color:#d9bc83;font-weight:730}
+button{font-size:.87rem;padding:10px 13px;min-height:44px;border-radius:7px;background:#182226;border-color:#35454a;color:#eef1ed}
+button:focus-visible{outline:2px solid #f0e2bb;outline-offset:3px}
+.split{gap:12px}.combat-card{padding:14px;background:#111a1d}
+.combat-card h3{font-size:1.05rem;margin:7px 0;letter-spacing:-.025em}
+.portrait{background:linear-gradient(120deg,#25372f,#111b20);height:72px;border-radius:7px;border:1px solid #2c3d3b}
+.enemy .portrait{background:linear-gradient(120deg,#4b332e,#131b20);border-color:#433a35}
+.meter{height:7px;background:#0b1215;border-radius:3px}
+.meterline{font-size:.75rem;color:#b5c1c0}
+.controls{background:#131d20;padding:7px;border:1px solid #2b383d;border-radius:9px;gap:6px;position:relative;margin:14px 0 2px}
+.controls button[aria-pressed=true]{background:#2a3930;border-color:#9dbc9e;color:#bce6c8}
+.inventory{gap:8px;padding:12px}.loot{background:#10181b;border-color:#29373b;padding:12px;border-radius:8px}
+.loot strong{color:#ebdebc;font:670 1.4rem/1.1 system-ui;font-variant-numeric:tabular-nums}
+.loot small{font-size:.72rem;color:#afbbba}
+.quest{background:linear-gradient(135deg,#25362e,#131d20);border-color:#3f5548;border-radius:8px}
+.quest p{line-height:1.55}.log{padding:12px}.log-row{color:#a7b4b3;border-color:#263337;font-size:.81rem}.subtle,.footer{line-height:1.55}
+@media(max-width:1200px){.main{grid-template-columns:minmax(180px,210px) minmax(0,1fr)}.right{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.mast{min-height:0;padding:15px 16px}.wordmark svg{width:30px}.wordmark{letter-spacing:.15em}.topstats{gap:7px}.topstats>span{flex:1;text-align:center;padding:8px 3px;font-size:.72rem}.topstats>span strong{font-size:.9rem;margin-left:3px}.main{display:flex;flex-direction:column;padding:15px;gap:15px}.title{align-items:start;gap:9px}.title h1{font-size:clamp(1.65rem,8vw,2.5rem);letter-spacing:-.048em}.stage .land{min-height:235px}.stage-top{top:9px;left:9px;right:9px}.stage-tag,.arena-note{font-size:.62rem;padding:5px 7px}.right{display:grid;grid-template-columns:1fr}.controls button{white-space:normal}.combat-card{padding:12px}.portrait{height:58px}.underset{padding-bottom:12px}}
+
 </style></head><body><main class="shell">
 <header class="mast"><div class="wordmark"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2 41 13v20L22 42 3 33V13Z" fill="none" stroke="#e5c27e" stroke-width="1.6"/><path d="m22 8 12 12-12 16L10 20Z" fill="#e5c27e"/><path d="M22 8v28L10 20Z" fill="#ad8955"/><path d="M22 2v6m0 28v6M3 13l7 7m31-7-7 7" stroke="#e5c27e" stroke-width="1.3"/></svg><div>Solyx<small>CHRONICLES OF THE REALM</small></div></div><span class="pill">FRONTEND LAB · DEMO ONLY</span><div class="topstats"><span>LV <strong>06</strong></span><span>Gold <strong id="gold">0</strong></span><span>XP <strong id="xp">0</strong></span></div></header>
 <div class="main">
 <aside class="left panel" aria-label="Region catalogue"><div class="panel-heading"><h2>World atlas</h2><small>11 regions</small></div><div class="regions" id="regions"></div><p class="subtle">Names and level gates from SolyxRPG. Geography is concept art.</p></aside>
 <section class="middle"><div class="title"><div><p class="label">Campaign / The First Frontier</p><h1 id="zone-title">Whispering Meadows</h1><p id="zone-desc">Open grasslands, a wandering trail and the first expedition.</p></div><span class="pill" id="zone-badge">SAFE · LV 1+</span></div>
-<div class="stage"><div class="stage-top"><span class="stage-tag">ISOMETRIC / SCENE</span><span id="stage-status" class="stage-tag">CURRENT REGION</span></div><svg id="land" class="land" viewBox="0 0 840 520" role="img" aria-label="Illustrative isometric low-poly terrain for Whispering Meadows"><g id="terrain"></g><g id="entities"></g></svg><span class="arena-note">Concept geometry · not official map coordinates</span></div>
+<div class="stage"><div class="stage-top"><span class="stage-tag">ISOMETRIC / SCENE</span><span id="stage-status" class="stage-tag">CURRENT REGION</span></div><svg id="land" class="land" viewBox="110 83 620 433" role="img" aria-label="Illustrative isometric low-poly terrain for Whispering Meadows"><g id="terrain"></g><g id="entities"></g></svg><span class="arena-note">Concept geometry · not official map coordinates</span></div>
 <div class="underset"><div><h3 id="expedition-title">Expedition available</h3><p id="expedition-desc">Choose an action to test the idle combat loop.</p></div><button id="travel" class="primary" type="button">Enter region</button></div>
 <div class="split"><article class="panel combat-card"><p class="label">Adventurer</p><svg class="portrait" viewBox="0 0 140 64" aria-hidden="true"><ellipse cx="70" cy="51" rx="26" ry="5" fill="#0b1410"/><path d="M65 19 75 19 83 32 78 47 61 47 57 32Z" fill="#718e86"/><path d="m57 31-9 13 10 5 10-18Z" fill="#a88e52"/><path d="m79 31 16-17 4 3-14 20Z" fill="#c6d3bf"/><path d="m63 11 15-2 7 7-6 13-16-2-5-9Z" fill="#a6b0a3"/><path d="m66 47-3 10 7 1 4-11M75 47l3 11 7-2-5-9" fill="#746d58"/></svg><h3>Warden</h3><div class="meterline"><span>HP</span><span id="player-hp">150 / 150</span></div><div class="meter"><span id="player-bar" style="width:100%"></span></div></article>
 <article class="panel combat-card enemy"><p class="label">Encounter</p><svg class="portrait" viewBox="0 0 140 64" aria-hidden="true"><g id="monster-portrait" transform="translate(70 46)"></g></svg><h3 id="monster-name">Meadow Rat</h3><div class="meterline"><span>HP</span><span id="monster-hp">32 / 32</span></div><div class="meter"><span id="monster-bar" style="width:100%"></span></div></article></div>
@@ -28,7 +75,7 @@ const palettes = {
  astral_expanse: ['#817fa7','#575a8c','#45446a','#bbcee0','#9c9adc','#e7d8b7'],
 };
 function seedFor(name) { let h=2166136261; for(const c of String(name))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0; }
-function terrainArt(key, detail = true) {
+function terrainArt(key, detail = true, faceSink = null) {
   const palette=palettes[key] || palettes.whispering_meadows;
   const [top,left,right,light,tree,gold]=palette;
   const water = ({emberpeak_volcano:'#d66e40',emberfall_ridge:'#b97038',crimson_wastes:'#a66f4c',the_void:'#7662a7',sundered_rift:'#8a76bd',astral_expanse:'#879dcf',sunken_abyss:'#355d77',drowned_spire:'#447f82'})[key] || '#578e93';
@@ -37,14 +84,32 @@ function terrainArt(key, detail = true) {
   let rng=seedFor(key); const rand=()=>((rng=Math.imul(1664525,rng)+1013904223>>>0)/4294967296);
   const iso=(x,y,z=0)=>[420+(x-y)*23,190+(x+y)*11.5-z*30];
   const p=(pts)=>pts.map(q=>iso(...q).map(n=>n.toFixed(1)).join(',')).join(' ');
-  const poly=(q,fill,opacity=1,stroke='none')=>'<polygon points="'+p(q)+'" fill="'+fill+'" opacity="'+opacity+'" stroke="'+stroke+'" stroke-width=".65"/>';
-  const cube=(x,y,z,w,d,h,colors)=>[
-    poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],colors[1]),
-    poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],colors[2]),
-    poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],colors[0])
-  ].join('');
-  const cone=(x,y,z,r,h,colors)=>[
-    poly([[x-r,y,z],[x,y+r,z],[x,y,z+h]],colors[1]),poly([[x,y+r,z],[x+r,y,z],[x,y,z+h]],colors[2]),poly([[x+r,y,z],[x,y-r,z],[x,y,z+h]],colors[0]),poly([[x,y-r,z],[x-r,y,z],[x,y,z+h]],colors[0])].join('');
+  const face=(q,fill)=>{if(faceSink)faceSink(q,fill);};
+  const solid=(x,y,z,w,d,t,colors)=>{
+    if(!faceSink)return;
+    const [a,b,c]=colors, X=x+w,Y=y+d,Z=z+t;
+    face([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]],a);
+    face([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],b);
+    face([[X,y,z],[X,Y,z],[X,Y,Z],[X,y,Z]],c);
+    face([[x,y,z],[x,y,Z],[X,y,Z],[X,y,z]],c);
+    face([[x,y,z],[x,Y,z],[x,Y,Z],[x,y,Z]],b);
+    face([[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]],c);
+  };
+  const poly=(q,fill,opacity=1,stroke='none',record=true)=>{
+    if(record)face(q,fill);
+    return '<polygon points="'+p(q)+'" fill="'+fill+'" opacity="'+opacity+'" stroke="'+stroke+'" stroke-width=".65"/>';
+  };
+  const cube=(x,y,z,w,d,h,colors)=>{
+    solid(x,y,z,w,d,h,colors);
+    return [
+    poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],colors[1],1,'none',false),
+    poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],colors[2],1,'none',false),
+    poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],colors[0],1,'none',false)
+  ].join('');};
+  const cone=(x,y,z,r,h,colors)=>{
+    face([[x-r,y,z],[x,y-r,z],[x+r,y,z],[x,y+r,z]],colors[2]);
+    return [
+    poly([[x-r,y,z],[x,y+r,z],[x,y,z+h]],colors[1]),poly([[x,y+r,z],[x+r,y,z],[x,y,z+h]],colors[2]),poly([[x+r,y,z],[x,y-r,z],[x,y,z+h]],colors[0]),poly([[x,y-r,z],[x-r,y,z],[x,y,z+h]],colors[0])].join('');};
   let out='<ellipse cx="420" cy="405" rx="315" ry="62" fill="#060c0d" opacity=".3"/>';
   const heights=new Map();
   const N=12; const inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&Math.abs(x-5.5)+Math.abs(y-5.5)<9.3;
@@ -59,10 +124,21 @@ function terrainArt(key, detail = true) {
   }
   for(let s=0;s<2*N;s++)for(let y=0;y<N;y++){let x=s-y;if(!inside(x,y))continue;
     let z=h(x,y);let xh=h(x+1,y),yh=h(x,y+1);
-    if(yh<z)out+=poly([[x,y+1,yh],[x+1,y+1,yh],[x+1,y+1,z],[x,y+1,z]],left);
-    if(xh<z)out+=poly([[x+1,y,xh],[x+1,y+1,xh],[x+1,y+1,z],[x+1,y,z]],right);
+    if(yh<z)out+=poly([[x,y+1,yh],[x+1,y+1,yh],[x+1,y+1,z],[x,y+1,z]],left,1,'none',false);
+    if(xh<z)out+=poly([[x+1,y,xh],[x+1,y+1,xh],[x+1,y+1,z],[x+1,y,z]],right,1,'none',false);
     const stream=channel(x,y), path=road(x,y);
-    out+=poly([[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z]],stream?water:path?gold:(rand()>.72?light:top),stream?.87:1,stream?'none':'#283c3a');
+    const tileColor=stream?water:path?gold:(rand()>.72?light:top);
+    // Export only exposed terrain faces; omit overlapping internal voxel faces.
+    if(faceSink){
+      const zBack=h(x,y-1),zLeft=h(x-1,y);
+      face([[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z]],tileColor);
+      face([[x,y,-1.6],[x+1,y,-1.6],[x+1,y+1,-1.6],[x,y+1,-1.6]],right);
+      if(yh<z)face([[x,y+1,yh],[x+1,y+1,yh],[x+1,y+1,z],[x,y+1,z]],left);
+      if(xh<z)face([[x+1,y,xh],[x+1,y+1,xh],[x+1,y+1,z],[x+1,y,z]],right);
+      if(zBack<z)face([[x,y,zBack],[x+1,y,zBack],[x+1,y,z],[x,y,z]],right);
+      if(zLeft<z)face([[x,y,zLeft],[x,y+1,zLeft],[x,y+1,z],[x,y,z]],left);
+    }
+    out+=poly([[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z]],tileColor,stream?.87:1,stream?'none':'#283c3a',false);
     if(!detail)continue;
     if(stream){if(rand()>.4)out+=poly([[x+.1,y+.3,z+.01],[x+.6,y+.3,z+.01],[x+.75,y+.41,z+.01],[x+.2,y+.41,z+.01]],key==='emberpeak_volcano'?'#ffc062':'#c5e1d3',.48);continue;}
     if(path)continue;
