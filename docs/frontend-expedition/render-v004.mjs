@@ -1,0 +1,10 @@
+import fs from 'node:fs';import {gunzipSync} from 'node:zlib';import {parseBlenderWorldGLB} from './blender-world.mjs';import {createMeadowNavigation} from './meadow-navigation.mjs';import {meadowCamera} from './scene-camera-v004.mjs';import {actorMesh,ringMesh} from './scene-core.mjs';
+const world=parseBlenderWorldGLB(gunzipSync(fs.readFileSync('whispering-meadows.glb.gz'))),nav=createMeadowNavigation(world);
+const serial=(m,t=[0,0,0],yaw=0)=>({position:[...m.position],color:[...m.color],indices:[...m.indices],translate:t,yaw});
+const hero=nav.point(nav.checkpoint('spawn')),enemy=nav.point(nav.checkpoint('encounter')),crossing=nav.positions.crossing,gate=nav.positions.gate;
+const face=(a,b)=>Math.atan2(-(b[0]-a[0]),b[2]-a[2]);
+const play={camera:{...meadowCamera([hero[0],hero[1]+.3,hero[2]]),zoom:9.5},hero,enemy,gate,crossing,actors:[serial(ringMesh('#5cc7f5'),hero),serial(ringMesh('#e8482f'),enemy),serial(actorMesh('warden'),hero,face(hero,enemy)),serial(actorMesh('meadow_rat'),enemy,face(enemy,hero))]};
+const bridgeHero=nav.route.bridge[Math.max(0,nav.checkpoint('crossing').index-3)];
+const bridge={camera:{...meadowCamera([crossing[0],crossing[1],crossing[2]]),yaw:.33,pitch:.79,zoom:8.4},hero:bridgeHero,crossing,gate,actors:[serial(ringMesh('#5cc7f5'),bridgeHero),serial(ringMesh('#5cc7f5'),crossing),serial(actorMesh('warden'),bridgeHero,face(bridgeHero,crossing))]};
+const out={world:world.parts.map(m=>serial(m)),play,bridge,route:nav.route,waypoints:nav.positions};
+fs.writeFileSync('render-v004-data.json',JSON.stringify(out));
