@@ -21,3 +21,18 @@ if(fs.existsSync('world-art/actors/warrior.glb.gz')){
  const startCalls=calls.length,art=createConnectedRenderer(canvas,world,parseTerrainGLB(fs.readFileSync('solyx-regions.glb')),{actors,reduceMotion:true});art.setRegion('dark_forest');art.setCombat({show:true,enemyId:'forest_stalker',heroPosition:nav.point(entry),enemyPosition:nav.point(nav.checkpoint('forestEncounter'))});next(performance.now());assert.equal(calls.length-startCalls,world.parts.length+4+actors.warrior.parts.length+actors.forest_stalker.parts.length);art.dispose();console.log('PASS optional authored actor union: '+Object.keys(actors).length+' mesh packs, origin and multi-part renderer draw contract.');
 }
 console.log('PASS V005: source meshes hash-verified, 73 matching seam vertices, 52 material primitives, 379 validated lane points/edges, original gate, connected travel and actual raised bridge, synthetic turn/XP rules, camera/renderer/mock GPU lifecycle.');
+
+import { landmarks, trailBetween } from './trail.mjs';
+for (const [name, [,anchor]] of Object.entries(landmarks)) {
+  assert.ok(world.waypoints[anchor].every(Number.isFinite));
+  const destination = nav.checkpoint(name);
+  const zone = nav.zoneFor(destination);
+  const start = zone === 'dark_forest' ? entry : s;
+  const path = trailBetween(nav, nav.point(start), nav.positions[name], zone, 15);
+  assert.deepEqual(path, nav.pathBetween(start, destination, 15).map(nav.point));
+  assert.deepEqual(path.at(-1), nav.positions[name]);
+}
+assert.deepEqual(trailBetween(nav, nav.positions.spawn, nav.positions.shrine, 'whispering_meadows', 15), []);
+assert.deepEqual(trailBetween(nav, nav.positions.forestEntrance, nav.positions.ruins, 'dark_forest', 14), []);
+assert.deepEqual(trailBetween(nav, nav.positions.spawn, [999,0,999], 'whispering_meadows', 15), []);
+console.log('PASS landmark anchors, connected trails, gate and region bounds');

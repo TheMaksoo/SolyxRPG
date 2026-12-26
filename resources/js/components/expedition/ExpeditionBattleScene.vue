@@ -53,7 +53,7 @@ function move(request) {
 watch(() => [model.value.zoneKey, model.value.level], (next, prev) => { if (next[0] !== prev?.[0] || !hero.value || (next[0] === 'dark_forest' && next[1] < 15)) hero.value = sceneSpawn(next[0], scene.value, next[1]); travelHint.value = false; });
 watch(() => [props.battle?.id, props.battle?.monster_hp, props.battle?.character_hp], (next, prev) => {
   if (!props.reducedMotion && next[0] && next[0] === prev?.[0]) {
-    if (next[1] < prev[1]) world.value?.animate('strike');
+    if (next[1] < prev[1]) world.value?.animate(next[2] < prev[2] ? 'exchange' : 'strike');
     else if (next[2] < prev[2]) world.value?.animate('counter');
   }
 });

@@ -30,6 +30,8 @@ def run(browser, width, enabled, guest=False, forest=False):
         character_local.update(level=15, current_zone_id=2, zone={'id':2,'key':'dark_forest','name':'Dark Forest','danger':'dangerous','glyph':'🌲'})
         battle_local['monster'].update(key='shadow_wolf',name='Shadow Wolf')
     user_local.update(character=character_local,characters=[character_local])
+    if width>=600:
+        user_local['preferences'].update(animate_combat=True,reduce_motion=False)
     context=browser.new_context(viewport={'width':width,'height':820},service_workers='block',has_touch=(width<600))
     page=context.new_page(); writes=[]; errors=[]; foreign=[]; gate_requests=[]; assets=[]; state={'battle':None}
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -54,6 +56,9 @@ def run(browser, width, enabled, guest=False, forest=False):
         elif path=='/api/battle/active': data={'battle':state['battle'],'dungeon_run':None}
         elif path=='/api/battle/walk':
             state['battle']=copy.deepcopy(battle_local); data={'battle':state['battle'],'grade':{'label':'Common'}}
+        elif path=='/api/battle/321/action' and state['battle']['monster_hp']==8:
+            state['battle'].update(monster_hp=4,character_hp=47)
+            data={'battle':state['battle'],'events':[]}
         elif path=='/api/battle/321/action':
             state['battle']=None
             # CombatService refreshes character stats without the zone relation.
@@ -77,8 +82,13 @@ def run(browser, width, enabled, guest=False, forest=False):
         elif req.method not in ('GET','HEAD'): status=403; data={'message':'No fixture write permitted'}
         r.fulfill(status=status,content_type='application/json',body=json.dumps(data))
     page.route('**/*',route)
-    page.route_web_socket('**/*',lambda ws: ws.close())
-    page.goto(base+'/expedition',wait_until='domcontentloaded')
+    page.route_web_socket('**/*',lambda ws: None)  # Keep sockets mocked and disconnected from upstream.
+    if enabled and width>=600:
+        page.goto(base+'/battle',wait_until='domcontentloaded')
+        page.get_by_role('link',name='Enter 3D Expedition (preview)').click()
+        page.wait_for_url('**/expedition')
+    else:
+        page.goto(base+'/expedition',wait_until='domcontentloaded')
     if guest:
         page.wait_for_url('**/landing'); assert not gate_requests
     elif not enabled:
@@ -96,6 +106,14 @@ def run(browser, width, enabled, guest=False, forest=False):
         if width<=768:
             expect(scene.locator('.scene-primary')).to_be_hidden()
             expect(primary).to_be_visible()
+        landmark='Firewatch Shrine' if forest else 'Meadow camp'
+        scene.get_by_role('button',name=landmark,exact=True).click()
+        expect(scene.locator('.controls [aria-current]')).to_have_text(landmark)
+        expect(scene.locator('.landmarks').get_by_text(landmark)).to_be_visible(timeout=12000)
+        if os.environ.get('SOLYX_SCREENSHOT_DIR'):
+            out=Path(os.environ['SOLYX_SCREENSHOT_DIR']); out.mkdir(parents=True,exist_ok=True)
+            page.wait_for_timeout(2100 if width>=600 else 100)
+            scene.locator('.connected-world').screenshot(path=str(out / f"trail-{width}-{forest}.png"))
         # No scene motion may invoke gameplay endpoints.
         scene.get_by_role('button',name='Forest bridge' if forest else 'Meadow bridge',exact=True).click()
         if not forest:
@@ -108,6 +126,7 @@ def run(browser, width, enabled, guest=False, forest=False):
         assert not any('/battle/' in p for p,_ in writes), writes
         primary.click()
         expect(scene.locator('.enemy strong')).to_have_text('Shadow Wolf' if forest else 'Wild Boar')
+        expect(scene.locator('.landmarks')).to_have_count(0)
         expect(scene.get_by_label('Hero health')).to_have_attribute('max','50')
         expect(scene.get_by_label('Enemy health')).to_have_attribute('value','8')
         expect(scene.get_by_label('Enemy health')).to_have_attribute('max','12')
@@ -129,8 +148,11 @@ def run(browser, width, enabled, guest=False, forest=False):
         assert len([p for p,_ in writes if p=='/api/battle/walk'])==1
         terrain = scene.locator('canvas').element_handle()
         primary.click()
+        expect(scene.get_by_label('Hero health')).to_have_attribute('value','47')
+        expect(scene.get_by_label('Enemy health')).to_have_attribute('value','4')
+        primary.click()
         expect(scene.get_by_text('Server result: won. See the reward breakdown below.')).to_be_visible()
-        assert [x for x in writes if x[0]=='/api/battle/321/action']==[('/api/battle/321/action',{'type':'attack','target_monster_id':None})]
+        assert [x for x in writes if x[0]=='/api/battle/321/action']==2*[('/api/battle/321/action',{'type':'attack','target_monster_id':None})]
         expect(scene.get_by_role('button',name='Flee battle')).to_have_count(0)
         victory = scene.locator('.scene-victory')
         expect(scene.get_by_label('Enemy health')).to_have_count(0)
