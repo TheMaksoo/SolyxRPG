@@ -1081,6 +1081,7 @@ onMounted(() => {
       v-if="props.expeditionMode && expeditionAvailable && characterStore.character"
       :character="characterStore.character"
       :battle="battle"
+      :player-hp-max="playerHpMax"
       :result="result"
       :busy="loading || animating"
       :walk-access="auth.featureAccess.battle !== false"

@@ -23,6 +23,14 @@ export function createConnectedRenderer(canvas,world,legacy,{onFrame=()=>{},redu
  const lerp=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k);
  const targetIn=(a,b)=>{const dx=b[0]-a[0],dz=b[2]-a[2];return Math.atan2(-dx,dz)};
  const resize=()=>{const r=canvas.getBoundingClientRect(),dpr=Math.min(1.7,Math.max(1,globalThis.devicePixelRatio||1)),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}return {w,h,cw:r.width,ch:r.height}};
+ let exploration=null;
+ function focusEncounter(){
+   const dx=enemy[0]-hero[0], dz=enemy[2]-hero[2];
+   const center=hero.map((v,i)=>(v+enemy[i])/2);
+   center[1]+=.55;
+   follow=false;
+   camera={target:center,yaw:Math.atan2(-dz,dx)+.23,pitch:.6,zoom:Math.max(3.9,Math.hypot(dx,dz)+1.4)};
+ }
  function render(now){
    if(destroyed)return;const {w,h,cw,ch}=resize(),dt=Math.max(0,Math.min(100,now-(seen||now-16)));seen=now;const weight=reduceMotion?1:1-Math.exp(-dt/75);
    heroNow=lerp(heroNow,hero,weight);enemyNow=lerp(enemyNow,enemy,weight);
@@ -46,8 +54,17 @@ export function createConnectedRenderer(canvas,world,legacy,{onFrame=()=>{},redu
    setCombat({show=true,heroId:nextHero='warrior',enemyId:id='meadow_rat',playerHp=1,enemyHp=1,heroPosition=null,enemyPosition=null,gatePosition=null,brookPosition=null}={}){
      visible=show;if(heroId!==nextHero){heroId=nextHero;heroMesh=actorParts(heroId,'warden')}deadHero=playerHp<=0;deadEnemy=enemyHp<=0;if(heroPosition)hero=[...heroPosition];if(enemyPosition)enemy=[...enemyPosition];if(gatePosition)gate=[...gatePosition];if(brookPosition)brook=[...brookPosition];if(enemyId!==id){enemyId=id;foe=actorParts(id,['forest_stalker','shadow_wolf'].includes(id)?'wild_boar':id==='dark_spirit'?'brook_sprite':id==='rogue_knight'?'warden':id)}
    },
+   encounter(active){
+     if(active && !exploration && actual(region)){
+       exploration={camera,follow,region};
+       focusEncounter();
+     }else if(!active && exploration){
+       if(exploration.region===region)({camera,follow}=exploration);
+       exploration=null;
+     }
+   },
    animate(next){if(next==='strike'||next==='counter'){phase=next;started=performance.now()}},
-   camera(action){if(action==='overview'){follow=false;camera={...meadowCamera([0,0,-36]),zoom:72}}else if(action==='reset'){follow=actual(region);camera=follow?meadowCamera(hero):{...meadowCamera([0,0,0]),zoom:7}}else camera=adjustMeadowCamera(camera,action,hero)},
+   camera(action){if(action==='reset'&&exploration){focusEncounter()}else if(action==='overview'){follow=false;camera={...meadowCamera([0,0,-36]),zoom:72}}else if(action==='reset'){follow=actual(region);camera=follow?meadowCamera(hero):{...meadowCamera([0,0,0]),zoom:7}}else camera=adjustMeadowCamera(camera,action,hero)},
    drag(dx,dy){camera={...camera,yaw:camera.yaw-dx*.008,pitch:clamp(camera.pitch+dy*.006,.35,1.2)}},
    pick(x,y,routes){return frameCSS&&actual(region)?nearestRouteScreenPoint(frameCSS,routes,x,y):null},dispose
  }
