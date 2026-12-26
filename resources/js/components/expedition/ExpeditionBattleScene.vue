@@ -1,0 +1,94 @@
+<script setup>
+import { computed, ref, shallowRef, watch } from 'vue';
+import ExpeditionWorld from '../../../../docs/frontend-expedition/ExpeditionWorld.vue';
+import meadowUrl from '../../../../docs/frontend-expedition/whispering-meadows.glb.gz?url';
+import legacyUrl from '../../../../docs/frontend-expedition/solyx-regions.glb?url';
+import fallbackUrl from '../../../../docs/frontend-expedition/meadows-fallback.jpg?url';
+import { acceptPresentationMove, battleVisual, normalizeSceneContext, point, hasTerrainArt } from './scene-state.mjs';
+
+const props = defineProps({
+  character: { type: Object, required: true },
+  battle: { type: Object, default: null },
+  result: { type: Object, default: null },
+  busy: Boolean,
+  walkAccess: { type: Boolean, default: false },
+  worldMapAccess: Boolean,
+  reducedMotion: Boolean,
+  primaryLabel: { type: String, default: 'Walk' },
+});
+const emit = defineEmits(['primary', 'flee']);
+const scene = shallowRef(null);
+const world = ref(null);
+const hero = ref(null);
+const ready = ref(false);
+const failure = ref('');
+const model = computed(() => normalizeSceneContext(props.character, props.battle));
+const visual = computed(() => battleVisual(model.value, hero.value, scene.value));
+const canPrimary = computed(() => !props.busy && (model.value.active || props.walkAccess));
+const canTravel = computed(() => !props.busy && !model.value.active && props.worldMapAccess && props.character.level >= 14);
+function init(detail) {
+  scene.value = detail;
+  hero.value = point(detail?.waypoints?.spawn);
+  ready.value = true;
+  failure.value = '';
+}
+function fallback(message) {
+  ready.value = false;
+  failure.value = message;
+}
+function move(request) {
+  const p = acceptPresentationMove(request, model.value.zoneKey, props.battle, scene.value);
+  if (p && !props.busy) hero.value = p;
+}
+watch(() => model.value.zoneKey, () => { hero.value = point(scene.value?.waypoints?.spawn); });
+watch(() => [props.battle?.id, props.battle?.monster_hp, props.battle?.character_hp], (next, prev) => {
+  if (!props.reducedMotion && next[0] && next[0] === prev?.[0]) {
+    if (next[1] < prev[1]) world.value?.animate('strike');
+    else if (next[2] < prev[2]) world.value?.animate('counter');
+  }
+});
+</script>
+
+<template>
+  <section class="live-expedition" aria-label="Expedition preview">
+    <div class="expedition-meta">
+      <div>
+        <span class="eyebrow">3D Expedition · Preview</span>
+        <h2 class="ox">{{ character.zone?.name || 'Uncharted region' }}</h2>
+      </div>
+      <span class="scene-badge">{{ !hasTerrainArt(model.zoneKey) ? 'No terrain art' : ready ? '3D terrain' : failure ? 'Fallback view' : 'Loading terrain' }}</span>
+    </div>
+    <ExpeditionWorld v-if="hasTerrainArt(model.zoneKey)" ref="world"
+      :world-url="meadowUrl" :legacy-url="legacyUrl" :fallback-url="fallbackUrl"
+      :zone-key="model.zoneKey" :combat="visual" :reduce-motion="reducedMotion"
+      @scene-ready="init" @scene-fallback="fallback" @move-request="move"
+    >
+      <div class="scene-identity">
+        <strong>{{ character.name }} · Lv.{{ character.level }}</strong>
+        <span>HP {{ model.playerHp }}</span>
+        <span v-if="model.active">{{ model.enemyName }} · {{ model.enemyHp }} HP</span>
+      </div>
+    </ExpeditionWorld>
+    <p v-else class="scene-note">No approved terrain art is available for this server-provided zone. Classic battle remains available below.</p>
+    <div class="scene-footer">
+      <div class="scene-actions">
+        <button type="button" class="scene-primary" :disabled="!canPrimary" @click="emit('primary')">{{ primaryLabel }}</button>
+        <button v-if="model.active" type="button" :disabled="busy" @click="emit('flee')">Flee battle</button>
+        <router-link v-if="canTravel" to="/world-map">World map / travel</router-link>
+      </div>
+      <p class="scene-note">Terrain and actor positions are a visual preview, not persisted coordinates. Movement and camera never start a fight or travel. The actual character, enemy, turns, rewards and zone gates come from the game server; full classic battle controls remain below.</p>
+      <p v-if="model.active && model.extraCount" class="scene-note">{{ model.extraCount }} additional living enemies use the full battle roster below.</p>
+      <p v-if="result" class="scene-note">Server result: {{ result.outcome }}. See the reward breakdown below.</p>
+    </div>
+  </section>
+</template>
+<style scoped>
+.live-expedition{margin:0 0 18px;min-width:0;background:#111113;border:1px solid #ffffff16;border-radius:12px;padding:12px;color:#edebeb}
+.expedition-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.expedition-meta h2{margin:3px 0 0;font-size:1.35rem}
+.eyebrow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#f18a72}.scene-badge{font-size:.72rem;color:#c2b9b8;border:1px solid #ffffff22;padding:5px 8px;border-radius:6px;white-space:nowrap}
+.scene-identity{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:3px;max-width:60%;padding:8px 10px;background:#0b0b0de8;border:1px solid #ffffff1f;border-radius:8px;font-size:.81rem;pointer-events:none}
+.scene-footer{padding-top:10px}.scene-actions{display:flex;gap:8px;flex-wrap:wrap}.scene-actions button,.scene-actions a{padding:10px 16px;min-height:44px;border:1px solid #ffffff25;border-radius:8px;background:#202023;color:#eeeded;text-decoration:none;cursor:pointer;text-align:center;display:inline-flex;align-items:center}
+.scene-actions .scene-primary{background:#a62e1e;border-color:#e8482f;font-weight:700;color:white;min-width:130px;justify-content:center}.scene-actions button:disabled{opacity:.5;cursor:not-allowed}.scene-actions :focus-visible{outline:2px solid #fff;outline-offset:2px}
+.scene-note{font-size:.8rem;color:#b9b6b5;line-height:1.5;margin:8px 0 0}
+@media(max-width:600px){.live-expedition{padding:8px}.expedition-meta h2{font-size:1.05rem}.scene-badge{font-size:.65rem}.scene-actions .scene-primary{flex:1}.scene-identity{font-size:.72rem;max-width:48%}}
+</style>

@@ -101,6 +101,11 @@ Route::post('/store/webhook', [StoreController::class, 'webhook']);
 
 // Public BetterStack health check — no auth, rate-limited instead.
 Route::get('/status/websocket', [StatusController::class, 'websocket'])->middleware('throttle:30,1');
+// Private operational collector, default off and independently authenticated.
+Route::get('/status/collector', \App\Http\Controllers\Api\CollectorHealthController::class)
+    ->middleware('throttle:6,1')
+    ->withoutMiddleware(\App\Http\Middleware\TrackCharacterActivity::class);
+
 
 Route::middleware(['auth:sanctum', 'not-banned'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -141,6 +146,7 @@ Route::middleware(['auth:sanctum', 'not-banned'])->group(function () {
     Route::get('/chat/world', [WorldChatController::class, 'index']);
     Route::post('/chat/world', [WorldChatController::class, 'send'])->middleware('throttle:20,1');
 
+    Route::get('/expedition/access', \App\Http\Controllers\Api\ExpeditionAccessController::class);
     Route::get('/battle/active', [BattleController::class, 'active']);
     Route::post('/battle/walk', [BattleController::class, 'walk']);
     Route::get('/battle/{battle}', [BattleController::class, 'show']);

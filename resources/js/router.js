@@ -50,6 +50,24 @@ export function preloadRoute(path) {
   if (name) pageImport(name)();
 }
 
+// Opt-in scene presentation of the existing BattlePage. The server checks its
+// dedicated default-off flag on every entry; no alternate economy or combat API.
+gameChildren.push({
+  path: 'expedition',
+  name: 'expedition',
+  component: pageImport('BattlePage'),
+  props: { expeditionMode: true },
+  beforeEnter: async () => {
+    try {
+      const { default: api } = await import('./api/client');
+      const { data } = await api.get('/expedition/access');
+      return data.enabled === true ? true : '/battle';
+    } catch {
+      return '/battle';
+    }
+  },
+});
+
 // GM console lives under GameLayout too, for now (its own layout can split
 // off once the real admin panel is built).
 gameChildren.push(

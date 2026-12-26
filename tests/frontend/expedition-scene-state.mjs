@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { acceptPresentationMove, battleVisual, normalizeSceneContext, point, hasTerrainArt } from '../../resources/js/components/expedition/scene-state.mjs';
+
+const character = { name:'Synthetic hero', level:1, hp:23, zone:{key:'whispering_meadows'} };
+const battle = { status:'active', character_hp:19, monster_hp:8, monster:{key:'wild_boar',name:'Boar'}, battle_monsters:[{ hp:1 },{ hp:0 }] };
+const scene = { routes:{ main:[[0,1,0],[1,1,0],[2,1,0],[3,1,0],[4,1,0],[5,1,0]], bridge:[[10,1,0],[11,1,0]] }, waypoints:{spawn:[0,1,0]} };
+assert.deepEqual(normalizeSceneContext(character,battle), {zoneKey:'whispering_meadows',active:true,playerHp:19,enemyHp:8,enemyId:'wild_boar',extraCount:1,enemyName:'Boar'});
+assert.equal(normalizeSceneContext(character,null).enemyHp,0);
+assert.equal(normalizeSceneContext({},null).zoneKey,null);
+assert.equal(acceptPresentationMove({lane:'bridge',index:1},character.zone.key,battle,scene),null);
+assert.equal(acceptPresentationMove({lane:'main',index:1,zoneKey:'dark_forest'},character.zone.key,null,scene),null);
+assert.equal(acceptPresentationMove({lane:'main',index:12345},character.zone.key,null,scene),null);
+assert.deepEqual(acceptPresentationMove({lane:'main',index:1,position:[999,999,999]},character.zone.key,null,scene),[1,1,0]);
+assert.equal(hasTerrainArt('future_unapproved_zone'),false);
+assert.equal(hasTerrainArt('whispering_meadows'),true);
+assert.equal(acceptPresentationMove({lane:'main',index:0},'dark_forest',null,scene),null);
+assert.equal(point([1,NaN,3]),null);
+assert.equal(point([1,2]),null);
+const display = battleVisual(normalizeSceneContext(character,battle),[0,1,0],scene);
+assert.deepEqual(display.heroPosition,[0,1,0]);
+assert.deepEqual(display.enemyPosition,[5,1,0]);
+assert.equal(display.enemyHp,8);
+assert.equal(battleVisual(normalizeSceneContext(character,null),null,scene).enemyHp,0);
+assert.equal(battleVisual(normalizeSceneContext(character,battle),null,null).show,false);
+console.log('PASS: existing server state, strictly bounded display navigation and no local economy.');
