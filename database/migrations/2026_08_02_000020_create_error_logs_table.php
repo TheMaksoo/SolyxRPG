@@ -19,6 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id')->nullable();
             $table->text('trace')->nullable();
             $table->timestamp('created_at')->nullable();
+            $table->timestamp('archived_at')->nullable();
             $table->index('created_at');
             $table->index('exception_class');
         });

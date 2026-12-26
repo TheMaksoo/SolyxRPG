@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // On clean installs, the later create_error_logs migration owns this column.
+        if (! Schema::hasTable('error_logs')) {
+            return;
+        }
+
         Schema::table('error_logs', function (Blueprint $table) {
             $table->timestamp('archived_at')->nullable()->after('created_at');
         });
@@ -21,6 +26,11 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // On clean installs, the later create_error_logs migration owns this column.
+        if (! Schema::hasTable('error_logs')) {
+            return;
+        }
+
         Schema::table('error_logs', function (Blueprint $table) {
             $table->dropColumn('archived_at');
         });
