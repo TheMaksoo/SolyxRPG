@@ -108,6 +108,7 @@ Route::get('/status/collector', \App\Http\Controllers\Api\CollectorHealthControl
 
 
 Route::middleware(['auth:sanctum', 'not-banned'])->group(function () {
+    Route::post('/auth/confirm-password', [AuthController::class, 'confirmPassword'])->middleware('throttle:6,1');
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::post('/me/tester-mode', [AuthController::class, 'toggleTesterMode']);
     Route::put('/me/preferences', [AuthController::class, 'updatePreferences']);

@@ -187,6 +187,9 @@ async function confirmDeleteAccount() {
 onMounted(() => {
   loadTickets();
   handleLinkRedirect();
+  if (route.query.confirm_password === '1' && auth.user?.has_password) {
+    window.dispatchEvent(new Event('solyx:confirm-password'));
+  }
 });
 </script>
 
@@ -223,6 +226,7 @@ onMounted(() => {
           <span class="settings-action-card__label">Log out</span>
         </button>
       </div>
+      <p class="support-card__message">Logging out also revokes remembered sign-ins on your other devices.</p>
       <p v-if="tutorialMessage" class="support-card__message">{{ tutorialMessage }}</p>
 
       <div class="settings-grid">

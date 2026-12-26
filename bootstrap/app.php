@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->appendToGroup('api', [
             \App\Http\Middleware\PreventApiCaching::class,
+            \App\Http\Middleware\RememberedDevice::class,
             \App\Http\Middleware\TrackCharacterActivity::class,
         ]);
         $middleware->alias([
