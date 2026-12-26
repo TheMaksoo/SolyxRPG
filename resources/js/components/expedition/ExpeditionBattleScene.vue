@@ -76,6 +76,11 @@ watch(() => [props.battle?.id, props.battle?.monster_hp, props.battle?.character
         <span>HP {{ model.playerHp }}</span>
         <span v-if="model.active">{{ model.enemyName }} · {{ model.enemyHp }} HP</span>
       </div>
+      <div v-if="!model.active && result?.outcome === 'won'" class="scene-victory" role="status">
+        <strong>Victory</strong>
+        <span v-if="result.xp != null">XP +{{ result.xp }}</span>
+        <span v-if="result.gold != null">Gold +{{ result.gold }}</span>
+      </div>
     </ConnectedExpeditionWorld>
     <p v-else class="scene-note">No approved terrain art is available for this server-provided zone. Classic battle remains available below.</p>
     <div class="scene-footer">
@@ -96,6 +101,13 @@ watch(() => [props.battle?.id, props.battle?.monster_hp, props.battle?.character
 .expedition-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.expedition-meta h2{margin:3px 0 0;font-size:1.35rem}
 .eyebrow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#f18a72}.scene-badge{font-size:.72rem;color:#c2b9b8;border:1px solid #ffffff22;padding:5px 8px;border-radius:6px;white-space:nowrap}
 .scene-identity{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:3px;max-width:60%;padding:8px 10px;background:#0b0b0de8;border:1px solid #ffffff1f;border-radius:8px;font-size:.81rem;pointer-events:none}
+.scene-victory {
+  position:absolute; top:10px; left:10px; display:grid; gap:3px;
+  max-width:42%; overflow-wrap:anywhere; pointer-events:none; padding:8px 12px;
+  border:1px solid #d5aa5266; border-radius:8px; background:#14110cf2;
+  color:#ffdc91; font-size:.82rem; font-variant-numeric:tabular-nums;
+}
+.scene-victory strong { color:#fff1cd; letter-spacing:.06em; text-transform:uppercase; }
 .scene-footer{padding-top:10px}.scene-actions{display:flex;gap:8px;flex-wrap:wrap}.scene-actions button,.scene-actions a{padding:10px 16px;min-height:44px;border:1px solid #ffffff25;border-radius:8px;background:#202023;color:#eeeded;text-decoration:none;cursor:pointer;text-align:center;display:inline-flex;align-items:center}
 .scene-actions .scene-primary{background:#a62e1e;border-color:#e8482f;font-weight:700;color:white;min-width:130px;justify-content:center}.scene-actions button:disabled{opacity:.5;cursor:not-allowed}.scene-actions :focus-visible{outline:2px solid #fff;outline-offset:2px}
 .scene-note{font-size:.8rem;color:#b9b6b5;line-height:1.5;margin:8px 0 0}

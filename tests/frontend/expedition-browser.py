@@ -56,8 +56,10 @@ def run(browser, width, enabled, guest=False, forest=False):
             state['battle']=copy.deepcopy(battle_local); data={'battle':state['battle'],'grade':{'label':'Common'}}
         elif path=='/api/battle/321/action':
             state['battle']=None
+            # CombatService refreshes character stats without the zone relation.
+            turn_character = {k:v for k,v in character_local.items() if k != 'zone'}
             finished={**battle_local,'status':'won','monster_hp':0}
-            data={'battle':finished,'result':{'outcome':'won','xp':11,'gold':7,'monster_loot_dropped':[],'character':{**character_local,'xp':11,'gold':7},'stats':stats},'events':[]}
+            data={'battle':finished,'result':{'outcome':'won','xp':11,'gold':7,'monster_loot_dropped':[],'character':{**turn_character,'xp':11,'gold':7},'stats':stats},'events':[]}
         elif path=='/api/character/save-tick': data={'hp':50,'mana':10,'energy':100}
         elif path=='/api/auto-battle': data={'active':False,'seconds_remaining':0,'costs':{},'gems':0}
         elif path=='/api/inbox': data={'items':[]}
@@ -100,16 +102,25 @@ def run(browser, width, enabled, guest=False, forest=False):
         scene.locator('.scene-primary').click()
         expect(scene.get_by_text(('Fixture wolf' if forest else 'Fixture boar')+' · 8 HP')).to_be_visible()
         assert len([p for p,_ in writes if p=='/api/battle/walk'])==1
+        terrain = scene.locator('canvas').element_handle()
         scene.locator('.scene-primary').click()
         expect(scene.get_by_text('Server result: won. See the reward breakdown below.')).to_be_visible()
         assert [x for x in writes if x[0]=='/api/battle/321/action']==[('/api/battle/321/action',{'type':'attack','target_monster_id':None})]
         expect(scene.get_by_role('button',name='Flee battle')).to_have_count(0)
+        victory = scene.locator('.scene-victory')
+        expect(victory).to_have_text('VictoryXP +11Gold +7')
+        assert terrain.evaluate('c => c.isConnected && !c.getContext("webgl").isContextLost()')
         expect(page.get_by_text('+7 Gold',exact=True)).to_be_visible()
         if width<600:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2'), page.evaluate('document.documentElement.scrollWidth')
         if os.environ.get('SOLYX_SCREENSHOT_DIR'):
             out=Path(os.environ['SOLYX_SCREENSHOT_DIR']); out.mkdir(parents=True,exist_ok=True)
             scene.screenshot(path=str(out / f"expedition-{width}-{'forest' if forest else 'meadow'}-synthetic.png"))
+        scene.locator('.scene-primary').click()
+        expect(scene.get_by_role('button',name='Flee battle')).to_be_visible()
+        expect(victory).to_have_count(0)
+        assert terrain.evaluate('c => c.isConnected')
+        assert len([p for p,_ in writes if p=='/api/battle/walk'])==2
         page.get_by_role('link',name='Return to classic battle').click()
         page.wait_for_url('**/battle')
         expect(page.get_by_role('heading',name='Battle',exact=True)).to_be_visible()
