@@ -64,7 +64,10 @@ def run(browser, width, enabled, guest=False, forest=False):
         elif path=='/api/auto-battle': data={'active':False,'seconds_remaining':0,'costs':{},'gems':0}
         elif path=='/api/inbox': data={'items':[]}
         elif path=='/api/announcements': data={'announcements':[]}
-        elif path=='/api/crafting/queue': data={'jobs':[]}
+        # A response without jobs must not break the top bar on the classic
+        # redirect or while entering the mobile Expedition.
+        elif path=='/api/crafting/queue':
+            data = {} if not enabled else {'jobs':None} if width < 600 else {'jobs':[]}
         elif path=='/api/trade-skills/cooldowns': data={'cooldowns':[]}
         elif path=='/api/pvp/queue/status': data={'status':'idle'}
         elif path=='/api/zones': data={'zones':[{'zone':character_local['zone'],'unlocked':True}]}
