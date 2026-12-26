@@ -26,6 +26,25 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(100);
+
+        // SessionGuard fires Login for both explicit login and cookie restoration.
+        Event::listen(\Illuminate\Auth\Events\Login::class, function ($event) {
+            if ($event->guard !== 'web' || ! request()->hasSession()) {
+                return;
+            }
+
+            $session = request()->session();
+            $session->forget(['auth.device', 'auth.password_confirmed_at']);
+            if ($event->remember) {
+                $session->put('auth.device', hash('sha256', $event->user->getRememberToken()));
+            } else {
+                // Switching accounts must not silently restore the previous account later.
+                $cookie = \Illuminate\Support\Facades\Auth::guard('web')->getRecallerName();
+                if (request()->hasCookie($cookie)) {
+                    cookie()->queue(cookie()->forget($cookie));
+                }
+            }
+        });
         Event::listen(function (SocialiteWasCalled $event) {
             $event->extendSocialite('discord', DiscordProvider::class);
         });

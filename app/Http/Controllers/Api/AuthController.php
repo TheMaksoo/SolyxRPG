@@ -58,7 +58,14 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($data)) {
+        $request->validate(['remember' => ['sometimes', 'boolean']]);
+        $remember = $request->boolean('remember');
+        if ($remember && ! \App\Http\Middleware\RememberedDevice::supported($request)) {
+            return response()->json(['message' => 'Device sign-in requires secure cookies. Uncheck the box to sign in normally.'], 422);
+        }
+
+        $guard = Auth::guard('web');
+        if (! $guard->setRememberDuration(30 * 24 * 60)->attempt($data, $remember)) {
             return response()->json(['message' => 'Invalid credentials.'], 422);
         }
 
@@ -71,7 +78,18 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        $request->session()->passwordConfirmed();
+
         return response()->json(['user' => Auth::user()->load('character.attributes_', 'characters', 'socialAccounts')]);
+    }
+
+    public function confirmPassword(Request $request)
+    {
+        $request->validate(['password' => ['required', 'string', 'current_password:web']]);
+        $request->session()->regenerate(true);
+        $request->session()->passwordConfirmed();
+
+        return response()->noContent();
     }
 
     public function logout(Request $request)

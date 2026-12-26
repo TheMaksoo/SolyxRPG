@@ -36,9 +36,9 @@ export const useAuthStore = defineStore('auth', {
             this.checked = true;
         },
 
-        async login({ email, password }) {
+        async login({ email, password, remember = false }) {
             await ensureCsrfCookie();
-            const { data } = await api.post('/auth/login', { email, password });
+            const { data } = await api.post('/auth/login', { email, password, remember });
             this.user = data.user;
             this.checked = true;
         },

@@ -21,6 +21,15 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasApiTokens, Notifiable;
 
+    protected static function booted(): void
+    {
+        static::updating(function (self $user) {
+            if ($user->isDirty('password') || $user->isDirty('banned_at')) {
+                $user->setRememberToken(null);
+            }
+        });
+    }
+
     /**
      * Get the attributes that should be cast.
      *

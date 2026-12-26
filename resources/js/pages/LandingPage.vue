@@ -20,6 +20,8 @@ const mode = ref('login'); // 'login' | 'register'
 const form = ref({ name: '', email: '', password: '', referral_code: '' });
 const showPassword = ref(false);
 const tosAccepted = ref(false);
+const remember = ref(false);
+const secureLogin = window.location.protocol === 'https:';
 const error = ref('');
 const loading = ref(false);
 const referrerName = ref(null);
@@ -76,7 +78,7 @@ async function submit() {
       });
       router.push('/character/create');
     } else {
-      await auth.login({ email: form.value.email, password: form.value.password });
+      await auth.login({ email: form.value.email, password: form.value.password, remember: remember.value });
       // A returning player with an already-selected character should land straight on the dashboard,
       // not be routed through character-select every time they log in — that screen is for picking or
       // creating a slot, which only matters if there's no active character yet.
@@ -91,6 +93,7 @@ async function submit() {
 }
 
 watch(mode, (value) => {
+  remember.value = false;
   if (value === 'register') nextTick(renderTurnstile);
 });
 
@@ -245,6 +248,10 @@ onMounted(async () => {
               <router-link to="/terms" target="_blank">Terms of Service &amp; Beta Disclaimer</router-link>
               : I understand Solyx is still in development and that content, values, and data can change or be lost.
             </span>
+          </label>
+          <label v-if="mode === 'login' && secureLogin" class="landing-tos-check">
+            <input v-model="remember" type="checkbox" />
+            <span>Keep me signed in on this device for 30 days. Use only on a private device.</span>
           </label>
           <Toast :message="error" type="error" />
           <button

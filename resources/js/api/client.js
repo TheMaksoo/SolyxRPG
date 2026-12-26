@@ -17,6 +17,9 @@ let sessionCheckPromise = null;
 api.interceptors.response.use(
     (response) => response,
     (error) => {
+        if (error.response?.status === 423 && error.response.data?.confirm_password) {
+            window.dispatchEvent(new Event('solyx:confirm-password'));
+        }
         const url = error.config?.url || '';
         const isAuthEndpoint = url === '/me' || url.startsWith('/auth/');
         if (error.response?.status === 401 && !isAuthEndpoint) {

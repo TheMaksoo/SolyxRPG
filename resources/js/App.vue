@@ -1,4 +1,5 @@
 <script setup>
+import PasswordConfirmation from './components/PasswordConfirmation.vue';
 import CookieConsent from './components/CookieConsent.vue';
 </script>
 
@@ -6,5 +7,6 @@ import CookieConsent from './components/CookieConsent.vue';
   <div id="app-root" v-twemoji>
     <router-view />
     <CookieConsent />
+    <PasswordConfirmation />
   </div>
 </template>
