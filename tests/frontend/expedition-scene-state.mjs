@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import { acceptPresentationMove, battleVisual, normalizeSceneContext, point, hasTerrainArt, sceneSpawn, hasConnectedTerrain } from '../../resources/js/components/expedition/scene-state.mjs';
 
+import { battleCharacter } from '../../resources/js/utils/battleCharacter.mjs';
+
+const before = { id:7, current_zone_id:3, zone:{id:3,key:'dark_forest'}, hp:20, gold:8 };
+const turn = { id:7, current_zone_id:3, hp:9 };
+assert.deepEqual(battleCharacter(before,turn), {...turn,zone:before.zone});
+assert.ok(!('zone' in turn));
+for (const update of [{...turn,id:8}, {...turn,current_zone_id:4}, {id:7}, {...turn,zone:null}, {...turn,zone:{id:3,name:'New'}}]) {
+  assert.equal(battleCharacter(before,update),update);
+}
+assert.equal(battleCharacter({...before,zone:{id:4}},turn),turn);
+assert.equal(battleCharacter(null,turn),turn);
+
 const character = { name:'Synthetic hero', level:1, base_class:'warrior', hp:23, zone:{key:'whispering_meadows'} };
 const battle = { status:'active', character_hp:19, monster_hp:8, monster:{key:'wild_boar',name:'Boar'}, battle_monsters:[{ hp:1 },{ hp:0 }] };
 const scene = { routes:{ main:[[0,1,0],[1,1,0],[2,1,0],[3,1,0],[4,1,0],[5,1,0]], bridge:[[10,1,0],[11,1,0]], road:[[5,1,-35],[5,1,-35.5],[5,1,-37],[5,1,-40]], ruins:[[6,1,-45],[7,1,-46]], forestBridge:[[8,1,-50],[9,1,-51]] }, waypoints:{spawn:[0,1,0],forestEntrance:[5,1,-37]} };

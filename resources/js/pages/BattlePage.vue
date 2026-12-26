@@ -12,6 +12,7 @@ import TutorialOverlay from '../components/TutorialOverlay.vue';
 import Toast from '../components/Toast.vue';
 import { gradeMeta as gradeMetaFor } from '../utils/grade';
 import { dangerMeta } from '../utils/danger';
+import { battleCharacter } from '../utils/battleCharacter.mjs';
 import { NAV } from '../navigation';
 
 const props = defineProps({ expeditionMode: { type: Boolean, default: false } });
@@ -942,7 +943,7 @@ async function act(type, extra = {}) {
     const updatedCharacter = data.result?.character ?? data.character;
     const updatedStats = data.result?.stats ?? data.stats;
     if (updatedCharacter) {
-      characterStore.character = updatedCharacter;
+      characterStore.character = battleCharacter(characterStore.character, updatedCharacter);
     }
     if (updatedStats) {
       characterStore.stats = updatedStats;
