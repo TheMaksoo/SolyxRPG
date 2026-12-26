@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+const here=new URL('./',import.meta.url),read=n=>fs.readFileSync(new URL(n,here),'utf8'),asset=n=>fs.readFileSync(new URL(n,here)).toString('base64');
+const logo=asset('../../public/images/solyx-logo.png'),fallback=asset('meadows-fallback.jpg'),forestFallback=asset('forest-fallback.jpg');
+const mods=['world-art.mjs','zones.mjs','scene-core.mjs','blender-world.mjs','meadow-navigation.mjs','connected-navigation.mjs','scene-camera-v004.mjs','scene-renderer-v005.mjs','forest-demo-v005.mjs','expedition-v005.mjs'];
+let inline=mods.map(x=>read(x).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
+for(const [tag,n] of [['MEADOW5','whispering-meadows.glb.gz'],['FOREST5','dark-forest.glb.gz'],['LEGACY5','solyx-regions.glb']])inline=inline.replace('/*'+tag+'_BYTES*/',()=> 'return Uint8Array.from(atob("'+asset(n)+'"),c=>c.charCodeAt(0)).buffer;');
+const actorDir=new URL('world-art/actors/',here),files=fs.existsSync(actorDir)?fs.readdirSync(actorDir).filter(x=>/^[a-z_]+\.glb\.gz$/.test(x)):[];
+const embeds=Object.fromEntries(files.map(x=>[x.replace('.glb.gz',''),asset('world-art/actors/'+x)]));
+if(files.length)inline=inline.replace('/*ACTOR5_BYTES*/',()=> 'const parts={};for(const [key,base64] of Object.entries('+JSON.stringify(embeds)+')){try{parts[key]=parseBlenderWorldGLB(await inflate5(Uint8Array.from(atob(base64),c=>c.charCodeAt(0)).buffer))}catch(e){console.warn("Optional actor unavailable:",key)}}return parts;');
+const html=read('expedition-v005.html').replace('<link rel="stylesheet" href="./expedition-v005.css">',()=>'<style>'+read('expedition-v005.css')+'</style>').replace('../../public/images/solyx-logo.png',()=> 'data:image/png;base64,'+logo).replace('./meadows-fallback.jpg',()=> 'data:image/jpeg;base64,'+fallback).replace('./forest-fallback.jpg',()=> 'data:image/jpeg;base64,'+forestFallback).replace('<script type="module" src="./expedition-v005.mjs"></script>',()=>'<script type="module">'+inline+'</script>');
+const out=process.argv[2]||'SolyxRPG-Expedition-V005.html';fs.writeFileSync(new URL(out,here),html);console.log('Built self-contained '+out+' ('+Buffer.byteLength(html)+' bytes; '+files.length+' optional authored actors)');
