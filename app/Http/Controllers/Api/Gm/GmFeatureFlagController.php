@@ -29,6 +29,7 @@ class GmFeatureFlagController extends Controller
         ['key' => 'leaderboard', 'name' => 'Leaderboard', 'enabled' => true, 'tester_only' => false],
         ['key' => 'daily', 'name' => 'Daily Rewards', 'enabled' => true, 'tester_only' => false],
         ['key' => 'battle', 'name' => 'Battle (starting new fights)', 'enabled' => true, 'tester_only' => false],
+        ['key' => 'expedition_view', 'name' => '3D Expedition view (preview)', 'enabled' => false, 'tester_only' => false],
         ['key' => 'quests', 'name' => 'Quests', 'enabled' => true, 'tester_only' => false],
         ['key' => 'world_map', 'name' => 'World Map', 'enabled' => true, 'tester_only' => false],
         ['key' => 'inventory', 'name' => 'Inventory', 'enabled' => true, 'tester_only' => false],

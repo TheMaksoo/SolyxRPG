@@ -34,6 +34,11 @@ class FeatureFlagSeeder extends Seeder
             ['key' => 'marketplace', 'name' => 'Marketplace', 'enabled' => true, 'tester_only' => false],
         ];
 
+        // New opt-in display flag: don't reset an operator's explicit existing choice.
+        FeatureFlag::firstOrCreate(['key' => 'expedition_view'], [
+            'name' => '3D Expedition view (preview)', 'enabled' => false, 'tester_only' => false,
+        ]);
+
         foreach ($flags as $flag) {
             FeatureFlag::updateOrCreate(['key' => $flag['key']], $flag);
         }

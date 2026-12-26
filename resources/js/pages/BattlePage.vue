@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
+import { ref, onMounted, onUnmounted, computed, watch, defineAsyncComponent } from 'vue';
 import api from '../api/client';
 import { useCharacterStore } from '../stores/character';
 import { useAuthStore } from '../stores/auth';
@@ -13,6 +13,18 @@ import Toast from '../components/Toast.vue';
 import { gradeMeta as gradeMetaFor } from '../utils/grade';
 import { dangerMeta } from '../utils/danger';
 import { NAV } from '../navigation';
+
+const props = defineProps({ expeditionMode: { type: Boolean, default: false } });
+const ExpeditionBattleScene = defineAsyncComponent(() => import('../components/expedition/ExpeditionBattleScene.vue'));
+const expeditionAvailable = ref(false);
+async function checkExpeditionAccess() {
+  try {
+    const { data } = await api.get('/expedition/access');
+    if (!componentUnmounted) expeditionAvailable.value = data.enabled === true;
+  } catch {
+    if (!componentUnmounted) expeditionAvailable.value = false;
+  }
+}
 
 const { tickCount } = useGameTick();
 const AUTO_BATTLE_POLL_TICKS = 20;
@@ -892,6 +904,7 @@ function checkLowDurabilityGear() {
 }
 
 async function walk() {
+  if (loading.value || animating.value || battle.value?.status === 'active') return;
   error.value = '';
   loading.value = true;
   try {
@@ -921,7 +934,7 @@ async function walk() {
 }
 
 async function act(type, extra = {}) {
-  if (!battle.value || loading.value || animating.value) return;
+  if (!battle.value || battle.value.status !== 'active' || loading.value || animating.value) return;
   loading.value = true;
   error.value = '';
   try {
@@ -1000,7 +1013,7 @@ async function act(type, extra = {}) {
 }
 
 async function flee() {
-  if (!battle.value || loading.value) return;
+  if (!battle.value || loading.value || animating.value || battle.value.status !== 'active') return;
   loading.value = true;
   error.value = '';
   try {
@@ -1031,7 +1044,21 @@ watch(tickCount, (count) => {
   if (autoBattle.value.active && count % AUTO_BATTLE_POLL_TICKS === 0) loadAutoBattle();
 });
 
+function scenePrimary() {
+  // Exactly the same server actions as the standard controls below. A scene
+  // pointer/waypoint never triggers a request; only this explicit button can.
+  if (loading.value || animating.value) return;
+  if (battle.value?.status === 'active') {
+    return act('attack', { target_monster_id: effectiveTarget.value?.id ?? null });
+  }
+  return walk();
+}
+
+watch(() => props.expeditionMode, (active) => {
+  if (active) checkExpeditionAccess();
+});
 onMounted(() => {
+  checkExpeditionAccess();
   resumeOrBrowse();
   loadAutoBattle();
 });
@@ -1041,9 +1068,28 @@ onMounted(() => {
   <div class="battle-page">
     <div class="battle-header">
       <div class="battle-header__icon">⚔</div>
-      <h1 class="ox battle-title">Battle</h1>
+      <h1 class="ox battle-title">{{ props.expeditionMode ? 'Expedition' : 'Battle' }}</h1>
       <span class="battle-header__zone">{{ currentZoneName }}</span>
     </div>
+    <div v-if="props.expeditionMode || expeditionAvailable" class="expedition-entry">
+      <router-link :to="props.expeditionMode ? '/battle' : '/expedition'">
+        {{ props.expeditionMode ? 'Return to classic battle' : 'Enter 3D Expedition (preview)' }}
+      </router-link>
+    </div>
+    <ExpeditionBattleScene
+      v-if="props.expeditionMode && expeditionAvailable && characterStore.character"
+      :character="characterStore.character"
+      :battle="battle"
+      :result="result"
+      :busy="loading || animating"
+      :walk-access="auth.featureAccess.battle !== false"
+      :world-map-access="auth.featureAccess.world_map !== false"
+      :reduced-motion="!!auth.user?.preferences?.reduce_motion || !animationsEnabled"
+      :primary-label="primaryLabel"
+      @primary="scenePrimary"
+      @flee="flee"
+    />
+    <p v-else-if="props.expeditionMode && !expeditionAvailable" class="expedition-unavailable">Checking preview access. Classic battle remains available below.</p>
 
     <!-- Transient banners are toasts now (see Toast.vue) — an inline <p> here used to appear/disappear
     right under the header and shift the whole fight view below it on every notice/error. The durability
@@ -1651,3 +1697,9 @@ onMounted(() => {
 </template>
 
 <style lang="scss" src="./BattlePage.scss" scoped></style>
+<style scoped>
+.expedition-entry{display:flex;justify-content:flex-end;margin:0 0 12px}
+.expedition-entry a{color:#f18a72;border:1px solid #e8482f66;border-radius:8px;min-height:44px;padding:10px 14px;display:inline-flex;align-items:center;text-decoration:none}
+.expedition-entry a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.expedition-unavailable{font-size:.875rem;color:#c2b9b8;margin:0 0 12px}
+</style>
