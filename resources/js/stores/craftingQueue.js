@@ -39,6 +39,9 @@ export const useCraftingQueueStore = defineStore('craftingQueue', {
         async refresh() {
             try {
                 const { data } = await api.get('/crafting/queue');
+                // An incomplete response during navigation must not replace the
+                // last valid queue or arm polling against a broken payload.
+                if (!Array.isArray(data?.jobs)) return;
                 this.jobs = data.jobs;
                 this.now = Date.now();
             } catch {
