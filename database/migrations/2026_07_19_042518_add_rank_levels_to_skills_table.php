@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('skills', function (Blueprint $table) {
-            $table->json('rank_levels')->nullable()->after('max_level');
+            $table->json('rank_levels')->nullable()->after('mp_cost');
         });
     }
 

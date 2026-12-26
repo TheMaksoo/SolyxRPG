@@ -12,7 +12,7 @@ return new class extends Migration
             // True once the player has cancelled — VIP perks and vip_expires_at stay exactly as they
             // are (no early cutoff), but Stripe won't bill or renew the subscription again. See
             // VipController::cancel()/resume() and StoreController::webhook()'s subscription.deleted case.
-            $table->boolean('vip_cancel_at_period_end')->default(false)->after('stripe_subscription_id');
+            $table->boolean('vip_cancel_at_period_end')->default(false)->after('vip_expires_at');
         });
     }
 
