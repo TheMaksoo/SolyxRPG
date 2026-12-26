@@ -16,6 +16,7 @@ const props = defineProps({
   character: { type: Object, required: true },
   battle: { type: Object, default: null },
   result: { type: Object, default: null },
+  playerHpMax: Number,
   busy: Boolean,
   walkAccess: { type: Boolean, default: false },
   worldMapAccess: Boolean,
@@ -30,6 +31,7 @@ const ready = ref(false);
 const failure = ref('');
 const travelHint = ref(false);
 const model = computed(() => normalizeSceneContext(props.character, props.battle));
+const enemyMax = computed(() => props.battle?.monster_hp_max ?? props.battle?.monster?.hp);
 const visual = computed(() => battleVisual(model.value, hero.value, scene.value));
 const canPrimary = computed(() => !props.busy && (model.value.active || props.walkAccess));
 const canTravel = computed(() => !props.busy && !model.value.active && props.worldMapAccess && props.character.level >= 14);
@@ -71,10 +73,21 @@ watch(() => [props.battle?.id, props.battle?.monster_hp, props.battle?.character
       :zone-key="model.zoneKey" :combat="visual" :reduce-motion="reducedMotion"
       @scene-ready="init" @scene-fallback="fallback" @move-request="move"
     >
-      <div class="scene-identity">
+      <div v-if="model.active" class="duel">
+        <div class="combatant">
+          <strong>{{ character.name }} · Lv.{{ character.level }}</strong>
+          <progress v-if="playerHpMax > 0" aria-label="Hero health" :value="model.playerHp" :max="playerHpMax"></progress>
+          <span>{{ model.playerHp }} HP</span>
+        </div>
+        <div class="combatant enemy">
+          <strong>{{ model.enemyName }}</strong>
+          <progress v-if="enemyMax > 0" aria-label="Enemy health" :value="model.enemyHp" :max="enemyMax"></progress>
+          <span>{{ model.enemyHp }} HP</span>
+        </div>
+      </div>
+      <div v-else class="scene-identity">
         <strong>{{ character.name }} · Lv.{{ character.level }}</strong>
         <span>HP {{ model.playerHp }}</span>
-        <span v-if="model.active">{{ model.enemyName }} · {{ model.enemyHp }} HP</span>
       </div>
       <div v-if="!model.active && result?.outcome === 'won'" class="scene-victory" role="status">
         <strong>Victory</strong>
@@ -85,12 +98,13 @@ watch(() => [props.battle?.id, props.battle?.monster_hp, props.battle?.character
     <p v-else class="scene-note">No approved terrain art is available for this server-provided zone. Classic battle remains available below.</p>
     <div class="scene-footer">
       <div class="scene-actions">
+        <span v-if="model.active && ready" class="camera-tip">Drag to rotate the view</span>
         <button type="button" class="scene-primary" :disabled="!canPrimary" @click="emit('primary')">{{ primaryLabel }}</button>
         <button v-if="model.active" type="button" :disabled="busy" @click="emit('flee')">Flee battle</button>
         <router-link v-if="canTravel" to="/world-map">World map / travel</router-link>
       </div>
       <p v-if="travelHint" role="status" class="scene-note">This proposed cross-region waypoint is not a travel command. Use the existing World map to travel; Dark Forest requires level 15.</p>
-      <p class="scene-note">Terrain and actor positions are a visual preview, not persisted coordinates. Movement and camera never start a fight or travel. The actual character, enemy, turns, rewards and zone gates come from the game server; full classic battle controls remain below.</p>
+      <p class="scene-note">Waypoints move the preview only. Use the world map to travel.</p>
       <p v-if="model.active && model.extraCount" class="scene-note">{{ model.extraCount }} additional living enemies use the full battle roster below.</p>
       <p v-if="result" class="scene-note">Server result: {{ result.outcome }}. See the reward breakdown below.</p>
     </div>
@@ -101,6 +115,22 @@ watch(() => [props.battle?.id, props.battle?.monster_hp, props.battle?.character
 .expedition-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.expedition-meta h2{margin:3px 0 0;font-size:1.35rem}
 .eyebrow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#f18a72}.scene-badge{font-size:.72rem;color:#c2b9b8;border:1px solid #ffffff22;padding:5px 8px;border-radius:6px;white-space:nowrap}
 .scene-identity{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:3px;max-width:60%;padding:8px 10px;background:#0b0b0de8;border:1px solid #ffffff1f;border-radius:8px;font-size:.81rem;pointer-events:none}
+.duel {
+  position:absolute; inset:12px 12px auto; display:flex; justify-content:space-between;
+  pointer-events:none; gap:12px; font-size:.86rem;
+}
+.combatant {
+  --health:#68d2a3; min-width:0; width:min(45%,210px); display:grid; gap:6px; padding:10px 12px;
+  background:#101015eb; border:1px solid #ffffff24; border-radius:10px;
+  box-shadow:0 3px 12px #0003; font-variant-numeric:tabular-nums;
+}
+.combatant.enemy { --health:#ff7955; text-align:right }
+.combatant strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.combatant span { font-size:.75rem; color:var(--health); font-weight:700 }
+.combatant progress { appearance:none; border:0; width:100%; height:6px; border-radius:6px; overflow:hidden; background:#39383d }
+.combatant progress::-webkit-progress-bar { background:#39383d }
+.combatant progress::-webkit-progress-value { background:var(--health) }
+.combatant progress::-moz-progress-bar { background:var(--health) }
 .scene-victory {
   position:absolute; top:10px; left:10px; display:grid; gap:3px;
   max-width:42%; overflow-wrap:anywhere; pointer-events:none; padding:8px 12px;
@@ -112,4 +142,11 @@ watch(() => [props.battle?.id, props.battle?.monster_hp, props.battle?.character
 .scene-actions .scene-primary{background:#a62e1e;border-color:#e8482f;font-weight:700;color:white;min-width:130px;justify-content:center}.scene-actions button:disabled{opacity:.5;cursor:not-allowed}.scene-actions :focus-visible{outline:2px solid #fff;outline-offset:2px}
 .scene-note{font-size:.8rem;color:#b9b6b5;line-height:1.5;margin:8px 0 0}
 @media(max-width:600px){.live-expedition{padding:8px}.expedition-meta h2{font-size:1.05rem}.scene-badge{font-size:.65rem}.scene-actions .scene-primary{flex:1}.scene-identity{font-size:.72rem;max-width:48%}}
+.camera-tip { display:none }
+@media(max-width:768px) {
+  /* BattlePage already pins the primary action to the bottom on mobile. */
+  .scene-actions .scene-primary { display:none }
+  .scene-actions { align-items:center; justify-content:space-between }
+  .camera-tip { display:block; font-size:.8rem; color:#c2b9b8 }
+}
 </style>

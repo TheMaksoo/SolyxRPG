@@ -11,11 +11,12 @@ import {terrainArt} from './world-art.mjs';
 const props=defineProps({worldUrl:{type:String,required:true},forestUrl:{type:String,required:true},legacyUrl:{type:String,required:true},fallbackUrl:{type:String,required:true},forestFallbackUrl:{type:String,default:''},actorUrls:{type:Object,default:()=>({})},zoneKey:{type:String,required:true},level:{type:Number,default:0},combat:{type:Object,default:()=>({show:false})},reduceMotion:{type:Boolean,default:false}});
 const emit=defineEmits(['scene-ready','scene-fallback','label-positions','move-request']);
 const canvas=ref(null),loading=ref(true),fallback=ref(''),actual=computed(()=>playableZones.includes(props.zoneKey));
-const activeWaypoints=computed(()=>props.zoneKey==='dark_forest'?['shrine','ruins','forestBridge','north','gate']:['spawn','bridge','gate','forestEntrance']);
+const inCombat=computed(()=>actual.value && props.combat.show && props.combat.enemyHp>0);
+const activeWaypoints=computed(()=>inCombat.value?[]:props.zoneKey==='dark_forest'?['shrine','ruins','forestBridge','north','gate']:['spawn','bridge','gate','forestEntrance']);
 let renderer=null,nav=null,controller=null,disposed=false,pointer=null,shown=null,shownInspect=null;
 async function bytes(url,signal){const r=await fetch(url,{signal});if(!r.ok)throw Error('Asset unavailable');const b=await r.arrayBuffer(),a=new Uint8Array(b);if(a[0]===0x1f&&a[1]===0x8b){if(typeof DecompressionStream==='undefined')throw Error('Compressed asset unsupported');return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}return b}
 function lose(message){renderer?.dispose();renderer=null;loading.value=false;fallback.value=message;emit('scene-fallback',message)}
-function sync(){if(!renderer||!nav)return;const inspect=!props.combat.show;if(shown!==props.zoneKey||shownInspect!==inspect){renderer.setRegion(props.zoneKey,{inspect});shown=props.zoneKey;shownInspect=inspect}renderer.setCombat({...props.combat,gatePosition:nav.positions.gate,brookPosition:props.zoneKey==='dark_forest'?nav.positions.forestBridge:nav.positions.crossing})}
+function sync(){if(!renderer||!nav)return;const inspect=!props.combat.show;if(shown!==props.zoneKey||shownInspect!==inspect){renderer.setRegion(props.zoneKey,{inspect});shown=props.zoneKey;shownInspect=inspect}renderer.setCombat({...props.combat,gatePosition:nav.positions.gate,brookPosition:props.zoneKey==='dark_forest'?nav.positions.forestBridge:nav.positions.crossing});renderer.encounter(inCombat.value)}
 async function initialize(){controller?.abort();controller=new AbortController();const cur=controller;renderer?.dispose();renderer=null;nav=null;shown=null;shownInspect=null;loading.value=true;fallback.value='';
  try{const [w,f,l]=await Promise.all([bytes(props.worldUrl,cur.signal),bytes(props.forestUrl,cur.signal),bytes(props.legacyUrl,cur.signal)]);const actors={};for(const [id,url] of Object.entries(props.actorUrls)){if(!/^[a-z_]+$/.test(id)||typeof url!=='string')continue;try{actors[id]=parseBlenderWorldGLB(await bytes(url,cur.signal))}catch(e){if(cur.signal.aborted)return}}
   if(disposed||cur.signal.aborted)return;nav=createConnectedNavigation(parseBlenderWorldGLB(w),parseBlenderWorldGLB(f));renderer=createConnectedRenderer(canvas.value,nav.combined,parseTerrainGLB(l),{actors,reduceMotion:props.reduceMotion,onFrame:p=>emit('label-positions',p),onError:lose});sync();loading.value=false;
@@ -26,14 +27,14 @@ onMounted(initialize);onBeforeUnmount(()=>{disposed=true;controller?.abort();ren
 function suggest(loc,name){if(!nav||!actual.value||!nav.valid(loc,props.level))return;const zoneKey=nav.zoneFor(loc);emit('move-request',{lane:loc.lane,index:loc.index,position:nav.point(loc),zoneKey,...(name?{waypoint:name}:{})})}
 function down(e){pointer={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,dragged:false};canvas.value?.setPointerCapture(e.pointerId)}
 function move(e){if(pointer?.id!==e.pointerId)return;if(Math.hypot(e.clientX-pointer.sx,e.clientY-pointer.sy)>7)pointer.dragged=true;if(pointer.dragged)renderer?.drag(e.clientX-pointer.x,e.clientY-pointer.y);pointer.x=e.clientX;pointer.y=e.clientY}
-function up(e){if(pointer?.id!==e.pointerId)return;if(!pointer.dragged&&nav&&actual.value){const r=canvas.value.getBoundingClientRect(),loc=renderer?.pick(e.clientX-r.left,e.clientY-r.top,nav.route);if(loc)suggest(loc)}pointer=null}
+function up(e){if(pointer?.id!==e.pointerId)return;if(!pointer.dragged&&nav&&actual.value&&!inCombat.value){const r=canvas.value.getBoundingClientRect(),loc=renderer?.pick(e.clientX-r.left,e.clientY-r.top,nav.route);if(loc)suggest(loc)}pointer=null}
 const allowed=name=>!!nav&&nav.valid(nav.checkpoint(name),props.level);
 const label=name=>({forestEntrance:'Forest · Lv 15',forestBridge:'Forest bridge',ruins:'Ruined keep',north:'North trail',shrine:'Shrine',gate:'Meadow gate',spawn:'Spawn',bridge:'Meadow bridge'}[name]??name);
 function waypoint(name){if(nav)suggest(nav.checkpoint(name),name)}
 defineExpose({animate:p=>renderer?.animate(p),camera:a=>renderer?.camera(a)});
 </script>
 <template>
-<section class="connected-world" aria-label="Actual connected Blender expedition world">
+<section class="connected-world" :class="{fighting:inCombat}" aria-label="Actual connected Blender expedition world">
  <canvas v-show="!fallback" ref="canvas" aria-label="3D expedition world" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="pointer=null" @lostpointercapture="pointer=null"></canvas>
  <img v-if="fallback && zoneKey==='whispering_meadows'" class="fallback" :src="fallbackUrl" alt="Actual approved Blender meadow render">
  <img v-else-if="fallback && zoneKey==='dark_forest' && forestFallbackUrl" class="fallback" :src="forestFallbackUrl" alt="Actual authored Blender forest render">
@@ -51,4 +52,8 @@ defineExpose({animate:p=>renderer?.animate(p),camera:a=>renderer?.camera(a)});
 .connected-world canvas,.connected-world svg,.connected-world .fallback{position:absolute;inset:0;width:100%;height:100%}.connected-world .fallback{object-fit:contain}.connected-world canvas{touch-action:none;cursor:grab}
 .status{position:absolute;top:10px;left:10px;background:#151517ed;padding:9px;border-radius:8px;border:1px solid #ffffff16}.controls{position:absolute;bottom:10px;right:10px;display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap;max-width:calc(100% - 20px)}
 .controls button{background:#151517ed;border:1px solid #ffffff20;color:#ededed;border-radius:8px;min-height:44px;min-width:44px;padding:7px 12px;cursor:pointer}.controls button:hover:not(:disabled){border-color:#e8482f}.controls button:focus-visible{outline:2px solid #fff;outline-offset:2px}.controls button:disabled{opacity:.5}
+@media(max-width:767px){
+ .connected-world.fighting{min-height:260px;height:clamp(260px,calc(100dvh - 370px),60vh)}
+ .fighting .controls{left:6px;right:6px;max-width:none;justify-content:center;gap:3px}
+}
 </style>

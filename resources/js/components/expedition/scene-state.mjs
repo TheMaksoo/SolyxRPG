@@ -59,9 +59,18 @@ export function battleVisual(context, heroPosition, scene) {
       }
     }
     if (nearest) {
-      for (const j of [nearest.i+5,nearest.i-5,nearest.i+1,nearest.i-1]) {
-        const q=point(nearest.route[j]);
-        if (routeZone(nearest.lane,j,q,context.level)===context.zoneKey) { enemy=q; break; }
+      // Route samples have uneven spacing. Choose a fighting distance in world
+      // units on this lane, stopping at its zone boundary in either direction.
+      let best = Infinity;
+      for (const step of [1,-1]) {
+        for (let j=nearest.i+step; j>=0 && j<nearest.route.length; j+=step) {
+          const q=point(nearest.route[j]);
+          if (routeZone(nearest.lane,j,q,context.level)!==context.zoneKey) break;
+          const distance=Math.hypot(q[0]-hero[0],q[2]-hero[2]);
+          const error=Math.abs(distance-3);
+          if (error<best) { best=error; enemy=q; }
+          if (distance>=3) break;
+        }
       }
     }
   }
