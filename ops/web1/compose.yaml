@@ -1,0 +1,44 @@
+# Installed alongside stage.py. Use only a verified local image ID and a
+# reviewed raw environment file. No database or host port is created here.
+name: solyx-rpg
+x-game: &game
+  image: ${RPG_IMAGE:?verified image ID required}
+  pull_policy: never
+  env_file:
+    - path: /etc/solyx-rpg/runtime.env
+      format: raw
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  networks: [game]
+  volumes:
+    - uploads:/var/www/html/storage/app
+  stop_grace_period: 2m
+services:
+  web:
+    <<: *game
+    networks: [game, ingress]
+  worker:
+    <<: *game
+    profiles: [jobs]
+    user: www-data
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--timeout=60", "--max-time=3600"]
+  scheduler:
+    <<: *game
+    profiles: [jobs]
+    user: www-data
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "schedule:work"]
+networks:
+  game:
+    external: true
+    name: solyx-rpg-backend
+  ingress:
+    external: true
+    name: solyx-rpg-ingress
+volumes:
+  uploads:
+    external: true
+    name: solyx-rpg-uploads
