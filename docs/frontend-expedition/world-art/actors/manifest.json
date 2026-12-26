@@ -1,0 +1,429 @@
+{
+  "title": "Solyx Actor Workshop / early game",
+  "schema_version": 1,
+  "canonical_source_commit": "b60382383cb9a6c9d061c05ff870b051022b2294",
+  "canonical_sources": [
+    "database/seeders/MonsterSeeder.php",
+    "database/seeders/ClassSeeder.php"
+  ],
+  "art_note": "Original proposed visual interpretations only. No gameplay stats, equipment claim, roster or spawn changes.",
+  "coordinate_system": "glTF right-handed, Y up, +Z forward, root origin on ground; meters are illustrative scene units",
+  "model_transport": "Deterministic gzip-compressed, embedded GLB 2.0; decompress before parsing; no textures or external buffers.",
+  "animation_note": "Named rigid pivot nodes are authored for future part animation. No rig, skin weights or animation clips; current renderer may draw static geometry.",
+  "models": [
+    {
+      "name": "Warrior",
+      "basis": "class",
+      "zone_key": null,
+      "seeder_min_level": null,
+      "key": "warrior",
+      "file": "warrior.glb.gz",
+      "glb_bytes": 80644,
+      "gzip_bytes": 11700,
+      "glb_sha256": "6ce8c4705f8b28a756b4f49dd3e8fc9bca5784fe84e9986b316b066ba14ed931",
+      "gzip_sha256": "368393ce0e28699bf72994e26a7a678b937b736e2420c6c9b7ffc968c0ebbf1e",
+      "triangles": 812,
+      "primitives": 25,
+      "rigid_pivots": [
+        "body",
+        "leg_left",
+        "leg_right",
+        "arm_left",
+        "arm_right",
+        "head",
+        "weapon",
+        "shield"
+      ],
+      "bounds": [
+        [
+          -0.84,
+          0.0,
+          -0.26
+        ],
+        [
+          0.725,
+          2.09,
+          0.39
+        ]
+      ]
+    },
+    {
+      "name": "Startled Hare",
+      "basis": "tutorial",
+      "zone_key": null,
+      "seeder_min_level": 1,
+      "key": "startled_hare",
+      "file": "startled_hare.glb.gz",
+      "glb_bytes": 65636,
+      "gzip_bytes": 11773,
+      "glb_sha256": "99b8668908314685236ab6203536cf9e9185d29d566b6faaafb48e882024fdff",
+      "gzip_sha256": "680424930d3bcfae4695ff4f172b04d38439e2fb580533e359942f6bf2e9b9f5",
+      "triangles": 672,
+      "primitives": 18,
+      "rigid_pivots": [
+        "body",
+        "front_left",
+        "back_left",
+        "front_right",
+        "back_right",
+        "head",
+        "tail"
+      ],
+      "bounds": [
+        [
+          -0.3801,
+          0.0,
+          -0.8945
+        ],
+        [
+          0.3801,
+          1.6165,
+          0.7837
+        ]
+      ]
+    },
+    {
+      "name": "Slime",
+      "basis": "tutorial",
+      "zone_key": null,
+      "seeder_min_level": 1,
+      "key": "slime",
+      "file": "slime.glb.gz",
+      "glb_bytes": 22304,
+      "gzip_bytes": 4576,
+      "glb_sha256": "e006b18c4a3c03a2804b8482d1460e1ad60c8aae3e8ebea914fbc65557d7c4fb",
+      "gzip_sha256": "1909d47d437d247ce199d401ee5b5e3356b1663b9fe777b09748d307dfbfa82f",
+      "triangles": 224,
+      "primitives": 6,
+      "rigid_pivots": [
+        "body",
+        "face"
+      ],
+      "bounds": [
+        [
+          -0.65,
+          0.0,
+          -0.5421
+        ],
+        [
+          0.65,
+          0.96,
+          0.5605
+        ]
+      ]
+    },
+    {
+      "name": "Meadow Rat",
+      "basis": "monster",
+      "zone_key": "whispering_meadows",
+      "seeder_min_level": 1,
+      "key": "meadow_rat",
+      "file": "meadow_rat.glb.gz",
+      "glb_bytes": 66280,
+      "gzip_bytes": 11088,
+      "glb_sha256": "da53661e54e34e4a519395b01aaa1c986637b1d8ec50848406d8300dad79bd4b",
+      "gzip_sha256": "2ef9972220db36d86d64efd2d9ffaece87af8f372321195f4f26ebfb5ffc3564",
+      "triangles": 680,
+      "primitives": 18,
+      "rigid_pivots": [
+        "body",
+        "front_left",
+        "back_left",
+        "front_right",
+        "back_right",
+        "head",
+        "tail"
+      ],
+      "bounds": [
+        [
+          -0.33,
+          0.0,
+          -1.3819
+        ],
+        [
+          0.4775,
+          0.963,
+          0.7837
+        ]
+      ]
+    },
+    {
+      "name": "Brook Sprite",
+      "basis": "monster",
+      "zone_key": "whispering_meadows",
+      "seeder_min_level": 1,
+      "key": "brook_sprite",
+      "file": "brook_sprite.glb.gz",
+      "glb_bytes": 38596,
+      "gzip_bytes": 7936,
+      "glb_sha256": "cf337796fa0dece74cf791029a7e1a0445ee802bf12511770d76e4b954f8f0e1",
+      "gzip_sha256": "c8dce01912dc05980be352f582663cdfa78e6a1e6d45c3a30ae8ed5cba29e7f5",
+      "triangles": 400,
+      "primitives": 10,
+      "rigid_pivots": [
+        "body",
+        "head",
+        "wisp_left",
+        "wisp_right"
+      ],
+      "bounds": [
+        [
+          -0.6984,
+          0.0,
+          -0.3644
+        ],
+        [
+          0.7172,
+          1.67,
+          0.3644
+        ]
+      ]
+    },
+    {
+      "name": "Wild Boar",
+      "basis": "monster",
+      "zone_key": "whispering_meadows",
+      "seeder_min_level": 6,
+      "key": "wild_boar",
+      "file": "wild_boar.glb.gz",
+      "glb_bytes": 66808,
+      "gzip_bytes": 10816,
+      "glb_sha256": "bf07802e9e3ebb41984ebf02b54c576a634d24c4562cd1a14dcb4fffa613dfd6",
+      "gzip_sha256": "2a32c263c5a3b77f166ceeadf517c16c53cbae77865f7af6eca333a53ec3e147",
+      "triangles": 680,
+      "primitives": 19,
+      "rigid_pivots": [
+        "body",
+        "front_left",
+        "back_left",
+        "front_right",
+        "back_right",
+        "head",
+        "tail"
+      ],
+      "bounds": [
+        [
+          -0.52,
+          0.0,
+          -1.0283
+        ],
+        [
+          0.52,
+          1.4783,
+          1.2753
+        ]
+      ]
+    },
+    {
+      "name": "Bandit Scout",
+      "basis": "monster",
+      "zone_key": "whispering_meadows",
+      "seeder_min_level": 11,
+      "key": "bandit_scout",
+      "file": "bandit_scout.glb.gz",
+      "glb_bytes": 77588,
+      "gzip_bytes": 11813,
+      "glb_sha256": "01d9ea88235f1044dc65fb0f9f84d737440520240f6755818dce0e95c48d89c2",
+      "gzip_sha256": "4366d027af81f6ad59186d58d7b50f5811e4b74a7411bf01e102ccad7b199796",
+      "triangles": 792,
+      "primitives": 22,
+      "rigid_pivots": [
+        "body",
+        "leg_left",
+        "leg_right",
+        "arm_left",
+        "arm_right",
+        "head",
+        "weapon"
+      ],
+      "bounds": [
+        [
+          -0.6811,
+          0.0,
+          -0.26
+        ],
+        [
+          0.725,
+          2.04,
+          0.305
+        ]
+      ]
+    },
+    {
+      "name": "Giant Spider",
+      "basis": "boss",
+      "zone_key": "whispering_meadows",
+      "seeder_min_level": 14,
+      "key": "giant_spider",
+      "file": "giant_spider.glb.gz",
+      "glb_bytes": 83628,
+      "gzip_bytes": 13033,
+      "glb_sha256": "9ed90d00d4f392dcb2c326907279023d80008e2521512646c85d92570e185b0e",
+      "gzip_sha256": "13f63f9313c086a1901b3d596793f1fcf6c35ac18327ed86c54e3996c64c94a4",
+      "triangles": 880,
+      "primitives": 21,
+      "rigid_pivots": [
+        "body",
+        "head",
+        "leg_-1_0",
+        "leg_-1_1",
+        "leg_-1_2",
+        "leg_-1_3",
+        "leg_1_0",
+        "leg_1_1",
+        "leg_1_2",
+        "leg_1_3"
+      ],
+      "bounds": [
+        [
+          -1.3214,
+          0.0,
+          -1.7477
+        ],
+        [
+          1.3214,
+          1.2896,
+          1.4677
+        ]
+      ]
+    },
+    {
+      "name": "Forest Stalker",
+      "basis": "monster",
+      "zone_key": "dark_forest",
+      "seeder_min_level": 15,
+      "key": "forest_stalker",
+      "file": "forest_stalker.glb.gz",
+      "glb_bytes": 64832,
+      "gzip_bytes": 10718,
+      "glb_sha256": "c9c28847683c415ee2f7387d575d3d0d154bc1f661b56b65306670d567c2169f",
+      "gzip_sha256": "fe8f3877b748ce8c673c4f7b5553b190e16f9c35a7d62f43dd293351c488937e",
+      "triangles": 656,
+      "primitives": 19,
+      "rigid_pivots": [
+        "body",
+        "front_left",
+        "back_left",
+        "front_right",
+        "back_right",
+        "head",
+        "tail"
+      ],
+      "bounds": [
+        [
+          -0.3998,
+          0.0,
+          -1.628
+        ],
+        [
+          0.3998,
+          1.5026,
+          1.0805
+        ]
+      ]
+    },
+    {
+      "name": "Shadow Wolf",
+      "basis": "monster",
+      "zone_key": "dark_forest",
+      "seeder_min_level": 18,
+      "key": "shadow_wolf",
+      "file": "shadow_wolf.glb.gz",
+      "glb_bytes": 62288,
+      "gzip_bytes": 10434,
+      "glb_sha256": "1084e4370bc690da811b92f2099d7c4641aae7f5677695e640ee7a5aaada8eeb",
+      "gzip_sha256": "008cc5200473ce1bf3a3a8a520b8fe09b55a597431c8190c3a682ec8b7f28a4a",
+      "triangles": 632,
+      "primitives": 18,
+      "rigid_pivots": [
+        "body",
+        "front_left",
+        "back_left",
+        "front_right",
+        "back_right",
+        "head",
+        "tail"
+      ],
+      "bounds": [
+        [
+          -0.48,
+          0.0,
+          -1.5195
+        ],
+        [
+          0.48,
+          1.6326,
+          1.1625
+        ]
+      ]
+    },
+    {
+      "name": "Dark Spirit",
+      "basis": "monster",
+      "zone_key": "dark_forest",
+      "seeder_min_level": 21,
+      "key": "dark_spirit",
+      "file": "dark_spirit.glb.gz",
+      "glb_bytes": 39848,
+      "gzip_bytes": 8048,
+      "glb_sha256": "8780f1ffdea094d9cdec2aba45bcc5701364e03a5e5a4b8758964b87f8cee72b",
+      "gzip_sha256": "d9ee993d9d23988a405b9380c223715debeca491c2b052b7fccf34efe3be221f",
+      "triangles": 416,
+      "primitives": 10,
+      "rigid_pivots": [
+        "body",
+        "head",
+        "wisp_left",
+        "wisp_right"
+      ],
+      "bounds": [
+        [
+          -0.6984,
+          0.0,
+          -0.3644
+        ],
+        [
+          0.7172,
+          1.9005,
+          0.3644
+        ]
+      ]
+    },
+    {
+      "name": "Rogue Knight",
+      "basis": "boss",
+      "zone_key": "dark_forest",
+      "seeder_min_level": 23,
+      "key": "rogue_knight",
+      "file": "rogue_knight.glb.gz",
+      "glb_bytes": 80524,
+      "gzip_bytes": 11656,
+      "glb_sha256": "01f757e5b27ab16e4b75d5f781ed914d5ded127764cd7e6fd6a1462852dc99fa",
+      "gzip_sha256": "6f5ff1e76932b834e4dba0463ae45a990958c85245b44c957f70747f3db8649d",
+      "triangles": 812,
+      "primitives": 25,
+      "rigid_pivots": [
+        "body",
+        "leg_left",
+        "leg_right",
+        "arm_left",
+        "arm_right",
+        "head",
+        "weapon",
+        "shield"
+      ],
+      "bounds": [
+        [
+          -0.84,
+          0.0,
+          -0.26
+        ],
+        [
+          0.725,
+          2.09,
+          0.39
+        ]
+      ]
+    }
+  ]
+}
