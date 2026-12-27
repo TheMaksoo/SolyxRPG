@@ -23,4 +23,17 @@ Route::get('/manifest.webmanifest', function () {
     ])->header('Content-Type', 'application/manifest+json');
 });
 
-Route::view('/{any}', 'welcome')->where('any', '.*');
+// Serve the game shell only for Vue routes. Missing pages must reach Laravel's
+// 404 handler, including when someone follows a stale link from outside the game.
+Route::view('/', 'welcome');
+Route::view('/characters/{id}/profile', 'welcome');
+Route::view('/oauth/callback', 'welcome');
+Route::view('/character/create', 'welcome');
+Route::view('/{page}', 'welcome')->whereIn('page', [
+    'landing', 'forgot-password', 'reset-password', 'characters', 'wiki', 'terms', 'privacy',
+    'level-required', 'dashboard', 'battle', 'expedition', 'quests', 'shop', 'inventory',
+    'forge', 'crates', 'skills', 'world-map', 'dungeons', 'pets', 'trade-skills', 'crafting',
+    'market', 'guild', 'friends', 'party', 'pvp', 'leaderboard', 'daily', 'gem-store',
+    'battle-pass', 'vip', 'profile', 'admin', 'art-studio', 'inbox', 'known-bugs',
+    'changelog', 'referrals', 'hall-of-founders', 'settings',
+]);
